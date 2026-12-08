@@ -1,11 +1,5 @@
-import auth from '@/lib/auth/auth';
-
-const App = async () => {
-  const session = await auth();
-
-  if (session?.error === 'RefreshAccessTokenError') {
-    throw new Error('RefreshAccessTokenError');
-  }
+const App = () => {
+  return null;
 };
 
 export default App;

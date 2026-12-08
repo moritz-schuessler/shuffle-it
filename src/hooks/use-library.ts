@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { getAlbums } from '@/lib/spotify-api';
-import { getSession } from 'next-auth/react';
+import { getSpotifyAccessToken } from '@/lib/auth/auth-client';
 
 const useLibrary = () => {
   return useInfiniteQuery({
@@ -20,17 +20,9 @@ const useLibrary = () => {
 };
 
 const queryFunction = async (offset: number, limit: number) => {
-  const session = await getSession();
+  const accessToken = await getSpotifyAccessToken();
 
-  if (!session) {
-    throw new Error('No Session');
-  }
-
-  if (Date.now() >= session.expires_at) {
-    throw new Error('Access Token is invalid');
-  }
-
-  return await getAlbums(session.access_token, offset, limit);
+  return await getAlbums(accessToken, offset, limit);
 };
 
 export default useLibrary;

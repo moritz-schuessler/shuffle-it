@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { putPlayback } from '@/lib/spotify-api';
-import { getSession } from 'next-auth/react';
+import { getSpotifyAccessToken } from '@/lib/auth/auth-client';
 import { toast } from 'sonner';
 
 const usePlayback = () => {
@@ -31,17 +31,9 @@ const usePlayback = () => {
 };
 
 const mutationFunction = async (device: string, uris: string[]) => {
-  const session = await getSession();
+  const accessToken = await getSpotifyAccessToken();
 
-  if (!session) {
-    throw new Error('No Session');
-  }
-
-  if (Date.now() >= session.expires_at) {
-    throw new Error('Access Token is invalid');
-  }
-
-  await putPlayback(session.access_token, uris, device);
+  await putPlayback(accessToken, uris, device);
 };
 
 export default usePlayback;

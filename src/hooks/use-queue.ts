@@ -5,7 +5,7 @@ import {
 } from '@tanstack/react-query';
 
 import { getAlbums } from '@/lib/spotify-api';
-import { getSession } from 'next-auth/react';
+import { getSpotifyAccessToken } from '@/lib/auth/auth-client';
 
 const useQueue = () => {
   const queryClient = useQueryClient();
@@ -26,24 +26,16 @@ const useQueue = () => {
 };
 
 const queryFunction = async (queryClient: QueryClient) => {
-  const session = await getSession();
-
-  if (!session) {
-    throw new Error('No Session');
-  }
-
-  if (Date.now() >= session.expires_at) {
-    throw new Error('Access Token is invalid');
-  }
+  const accessToken = await getSpotifyAccessToken();
 
   const totalSavedAlbums = await queryClient.ensureQueryData({
-    queryKey: ['total-saved-albums', session.access_token],
-    queryFn: async () => (await getAlbums(session.access_token, 1, 1)).total,
+    queryKey: ['total-saved-albums', accessToken],
+    queryFn: async () => (await getAlbums(accessToken, 1, 1)).total,
   });
 
   const offset = Math.floor(Math.random() * totalSavedAlbums);
 
-  const response = await getAlbums(session.access_token, offset, 1);
+  const response = await getAlbums(accessToken, offset, 1);
 
   if (totalSavedAlbums !== response.total) {
     queryClient.setQueryData(['total-saved-albums'], () => response.total);

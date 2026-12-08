@@ -12,15 +12,19 @@ This project requires a id and secret from Spotify. `SPOTIFY_ID`, `SPOTIFY_SECRE
 
 These can be optained here: [Spotify Dashboard](https://developer.spotify.com/dashboard)
 
-### Auth.js
+Register `<BETTER_AUTH_URL>/api/auth/callback/spotify` as redirect URI in the Spotify app.
 
-To encrypt the JWT Token Auth.js requires a Environment Variable. `NEXTAUTH_SECRET`
+### Better Auth
 
-A token can be generated using:
+Better Auth encrypts the session cookies with `BETTER_AUTH_SECRET` and builds callback URLs from `BETTER_AUTH_URL`. See `.env.example` for all variables.
+
+A secret can be generated using:
 
 ```bash 
   openssl rand -base64 32
 ```
+
+Spotify does not accept `localhost` redirect URIs. Use `http://127.0.0.1:3000` for `BETTER_AUTH_URL` and open the app on that address when developing locally.
 
 ## Run Locally
 

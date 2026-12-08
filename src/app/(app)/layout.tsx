@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 
 import '@/globals.css';
-import auth from '@/lib/auth/auth';
+import getSession from '@/lib/auth/session';
 
 interface Props {
   children: ReactNode;
@@ -11,7 +11,7 @@ interface Props {
 }
 
 const AppLayout = async ({ children, shuffle, library, signin }: Props) => {
-  const session = await auth();
+  const session = await getSession();
 
   if (!session) {
     return (

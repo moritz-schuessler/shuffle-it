@@ -1,6 +1,5 @@
 'use client';
 
-import { signIn } from 'next-auth/react';
 import useLibrary from '@/hooks/use-library';
 import { useEffect } from 'react';
 import { useInView } from 'react-intersection-observer';
@@ -32,7 +31,6 @@ const AlbumLibrary = () => {
   }
 
   if (status === 'error') {
-    signIn('spotify');
     return error.message;
   }
 
