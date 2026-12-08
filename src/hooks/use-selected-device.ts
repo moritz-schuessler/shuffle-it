@@ -1,4 +1,4 @@
-import { queryOptions, useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
 
 // Client-only state, see use-queue.ts.
 const selectedDeviceQueryOptions = queryOptions({
@@ -12,6 +12,13 @@ const selectedDeviceQueryOptions = queryOptions({
 
 const useSelectedDevice = () => {
   return useQuery(selectedDeviceQueryOptions);
+};
+
+export const useSelectDevice = () => {
+  const queryClient = useQueryClient();
+
+  return (deviceId: string) =>
+    queryClient.setQueryData(selectedDeviceQueryOptions.queryKey, deviceId);
 };
 
 export default useSelectedDevice;

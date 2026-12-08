@@ -20,15 +20,15 @@ interface Props {
 const LibraryAlbum = ({ album, isQueued }: Props) => {
   const { addAlbum } = useQueueActions();
   const cover = album.images[1] ?? album.images[0];
+  const details = [
+    album.artists.map((artist) => artist.name).join(', '),
+    albumTypeLabels[album.album_type] ?? album.album_type,
+    formatCount(album.total_tracks, 'track'),
+  ].join(' · ');
 
   return (
-    <Button
-      variant='ghost'
-      onClick={() => addAlbum(album)}
-      aria-label={`Add ${album.name} to queue`}
-      className='flex w-full items-center gap-2 p-2 text-left'
-    >
-      <div className='size-12 shrink-0'>
+    <div className='flex items-center gap-3 py-1.5'>
+      <div className='size-12 shrink-0 overflow-hidden rounded-md bg-elevated'>
         {cover && (
           <Image
             src={cover.url}
@@ -36,30 +36,33 @@ const LibraryAlbum = ({ album, isQueued }: Props) => {
             width={96}
             height={96}
             unoptimized
-            className='size-full rounded object-cover'
+            className='size-full object-cover'
           />
         )}
       </div>
-      <div className='flex min-w-0 flex-1 flex-col'>
-        <span className='truncate'>{album.name}</span>
-        <span className='truncate text-sm text-muted'>
-          {album.artists.map((artist) => artist.name).join(', ')}
-        </span>
-        <span className='flex items-center gap-1 text-xs text-muted'>
-          <span className='rounded border border-border px-1'>
-            {albumTypeLabels[album.album_type] ?? album.album_type}
-          </span>
-          {formatCount(album.total_tracks, 'track')}
-        </span>
+      <div className='flex min-w-0 flex-1 flex-col gap-0.5'>
+        <span className='truncate text-[15px] font-medium'>{album.name}</span>
+        <span className='truncate text-[13px] text-muted'>{details}</span>
       </div>
-      <div className='shrink-0 p-2'>
+      {/* Queued albums can be added again, e.g. to hear them twice. */}
+      <Button
+        variant={isQueued ? 'primary' : 'outline'}
+        size='icon'
+        shape='pill'
+        onClick={() => addAlbum(album)}
+        aria-label={
+          isQueued
+            ? `${album.name} is queued, add again`
+            : `Add ${album.name} to queue`
+        }
+      >
         {isQueued ? (
-          <CheckIcon aria-label='In queue' />
+          <CheckIcon className='size-[18px]' />
         ) : (
-          <PlusIcon aria-hidden />
+          <PlusIcon className='size-[18px]' />
         )}
-      </div>
-    </Button>
+      </Button>
+    </div>
   );
 };
 

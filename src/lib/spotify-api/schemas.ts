@@ -47,6 +47,7 @@ export const devicesSchema = z.object({
       id: z.string().nullable(),
       is_active: z.boolean(),
       name: z.string(),
+      type: z.string(),
     }),
   ),
 });

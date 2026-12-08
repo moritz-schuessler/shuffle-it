@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MinusIcon, PlusIcon } from '@radix-ui/react-icons';
 
+import ShuffleLogo from '@/assets/icons/shuffle-logo';
 import Button from '@/components/ui/button';
 import SegmentedControl from '@/components/ui/segmented-control';
 import { useQueue } from '@/hooks/use-queue';
@@ -77,68 +78,74 @@ const FillCard = () => {
     }));
   };
 
+  const isReached = isFillTargetReached(totals, target);
+
   return (
-    <section className='flex flex-col gap-4 rounded-md bg-surface p-4'>
-      <div className='flex flex-wrap items-center justify-between gap-2'>
-        <h2 className='text-lg'>Fill up</h2>
-        <SegmentedControl
-          options={unitOptions}
-          value={unit}
-          onValueChange={setUnit}
-          aria-label='Fill up by'
-        />
-      </div>
+    <section
+      aria-label='Fill up'
+      className='flex flex-col gap-3 rounded-2xl border border-border bg-surface p-3.5'
+    >
       <div className='flex items-center justify-between gap-2'>
+        <h2 className='text-sm font-semibold'>Fill up with random albums</h2>
+        <span className='text-xs text-muted'>
+          {isReached
+            ? 'Goal reached'
+            : `${config.current(totals)} of ${config.format(values[unit])}`}
+        </span>
+      </div>
+      <SegmentedControl
+        options={unitOptions}
+        value={unit}
+        onValueChange={setUnit}
+        aria-label='Fill up by'
+      />
+      <div className='flex items-center gap-2'>
         <Button
-          variant='ghost'
+          variant='outline'
+          size='icon'
           onClick={() => changeValue(-1)}
           disabled={values[unit] <= config.min}
           aria-label='Decrease target'
         >
-          <MinusIcon />
+          <MinusIcon className='size-4.5' />
         </Button>
-        <span className='text-xl tabular-nums'>
+        <span className='flex-1 text-center text-[22px] font-semibold tracking-tight tabular-nums'>
           {config.format(values[unit])}
         </span>
         <Button
-          variant='ghost'
+          variant='outline'
+          size='icon'
           onClick={() => changeValue(1)}
           disabled={values[unit] >= config.max}
           aria-label='Increase target'
         >
-          <PlusIcon />
+          <PlusIcon className='size-4.5' />
         </Button>
       </div>
-      <div className='flex flex-col gap-1'>
+      <div
+        role='progressbar'
+        aria-label='Queue fill level'
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(progress * 100)}
+        className='h-1 overflow-hidden rounded-full bg-border'
+      >
         <div
-          role='progressbar'
-          aria-label='Queue fill level'
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(progress * 100)}
-          className='h-1.5 overflow-hidden rounded-full bg-elevated'
-        >
-          <div
-            className='h-full bg-foreground transition-[width]'
-            style={{ width: `${progress * 100}%` }}
-          />
-        </div>
-        <span className='text-sm text-muted'>
-          {config.current(totals)} of {config.format(values[unit])}
-        </span>
+          className='h-full rounded-full bg-foreground transition-[width] duration-300'
+          style={{ width: `${progress * 100}%` }}
+        />
       </div>
       <div className='flex gap-2'>
         <Button
-          variant='secondary'
           onClick={() => fillMutation.mutate({ target, reroll: false })}
-          disabled={
-            fillMutation.isPending || isFillTargetReached(totals, target)
-          }
-          className='flex-1'
+          disabled={fillMutation.isPending || isReached}
+          className='flex-1 text-[15px]'
         >
+          <ShuffleLogo className='size-4' />
           Fill up to {config.format(values[unit])}
         </Button>
         <Button
+          variant='outline'
           onClick={() => fillMutation.mutate({ target, reroll: true })}
           disabled={fillMutation.isPending || !hasRandomAlbums}
         >

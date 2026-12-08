@@ -7,7 +7,7 @@ export const formatDuration = (durationMs: number) => {
     return `${minutes} min`;
   }
 
-  return `${hours} h ${minutes.toString().padStart(2, '0')} min`;
+  return minutes === 0 ? `${hours} h` : `${hours} h ${minutes} min`;
 };
 
 export const formatCount = (count: number, singular: string) =>

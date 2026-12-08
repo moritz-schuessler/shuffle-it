@@ -1,23 +1,18 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import Button from '@/components/ui/button';
-import { PlusIcon, TrackNextIcon } from '@radix-ui/react-icons';
 
 import { useAddRandomAlbum } from '@/hooks/use-random-albums';
 import { useQueue } from '@/hooks/use-queue';
 import usePlaybackMode from '@/hooks/use-playback-mode';
 import usePlaylistSync from '@/hooks/use-playlist-sync';
-import usePlayback from '@/hooks/use-playback';
 import AlbumQueue from '@/app/(app)/@shuffle/album-queue';
-import Devices from '@/app/(app)/@shuffle/devices';
 import FillCard from '@/app/(app)/@shuffle/fill-card';
-import PlaybackMode from '@/app/(app)/@shuffle/playback-mode';
-import LibraryDrawer from '@/components/library/library-drawer';
+import PlaybackBar from '@/app/(app)/@shuffle/playback-bar';
+import QueueSummary from '@/app/(app)/@shuffle/queue-summary';
 
 const Shuffle = () => {
   const { mutate: addRandomAlbum } = useAddRandomAlbum();
-  const playback = usePlayback();
   const { entries } = useQueue();
   const { mode, isLoaded: isModeLoaded } = usePlaybackMode();
 
@@ -41,39 +36,12 @@ const Shuffle = () => {
   }, [isModeLoaded, mode, entries.length, addRandomAlbum]);
 
   return (
-    <main className='flex min-h-0 w-full flex-1 flex-col gap-2'>
-      <div className='flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto'>
+    <main className='flex min-h-0 w-full flex-1 flex-col sm:gap-4'>
+      <PlaybackBar />
+      <div className='flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-4 pt-1 pb-4 sm:px-0'>
+        <QueueSummary />
         <FillCard />
         <AlbumQueue />
-        <Button
-          variant='dashed'
-          onClick={() => addRandomAlbum()}
-          aria-label='Add random album'
-          className='flex justify-center'
-        >
-          <PlusIcon />
-        </Button>
-      </div>
-      <PlaybackMode />
-      <div className='flex gap-2'>
-        <LibraryDrawer />
-        <Devices />
-        <Button
-          onClick={playback.append}
-          disabled={!playback.canAppend}
-          className='flex shrink-0 items-center justify-center gap-1 px-3'
-        >
-          <TrackNextIcon aria-hidden className='size-4' />
-          {playback.mode === 'playlist' ? 'Append' : 'Play next'}
-        </Button>
-        <Button
-          variant='secondary'
-          onClick={playback.play}
-          disabled={!playback.canPlay}
-          className='flex shrink-0 justify-center px-4'
-        >
-          Play
-        </Button>
       </div>
     </main>
   );

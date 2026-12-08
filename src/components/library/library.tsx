@@ -2,6 +2,7 @@
 
 import { useDeferredValue, useEffect, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
+import { MagnifyingGlassIcon } from '@radix-ui/react-icons';
 
 import Input from '@/components/ui/input';
 import SegmentedControl from '@/components/ui/segmented-control';
@@ -14,7 +15,7 @@ import type { Album } from '@/lib/spotify-api/schemas';
 const typeFilters = [
   { value: 'all', label: 'All' },
   { value: 'album', label: 'Albums' },
-  { value: 'single', label: 'Singles' },
+  { value: 'single', label: 'Singles & EPs' },
 ] as const;
 
 type TypeFilter = (typeof typeFilters)[number]['value'];
@@ -65,32 +66,61 @@ const Library = () => {
       matchesType(album, typeFilter) && matchesAlbumQuery(album, searchQuery),
   );
 
+  const loadedCount = albums?.length ?? 0;
+
   return (
-    <div className='flex min-h-0 flex-1 flex-col gap-2'>
-      <div className='flex flex-col gap-2 px-4'>
-        <Input
-          type='search'
-          value={query}
-          onValueChange={setQuery}
-          placeholder='Search albums or artists'
-          aria-label='Search library'
-        />
-        <SegmentedControl
-          options={typeFilters}
-          value={typeFilter}
-          onValueChange={setTypeFilter}
-          aria-label='Filter by type'
-        />
-      </div>
-      <div className='min-h-0 flex-1 overflow-y-auto px-2'>
+    <div className='flex min-h-0 flex-1 flex-col gap-2.5'>
+      <Input
+        type='search'
+        value={query}
+        onValueChange={setQuery}
+        placeholder={
+          totalAlbums > 0
+            ? `Search ${totalAlbums} saved albums`
+            : 'Search albums or artists'
+        }
+        aria-label='Search library'
+        icon={<MagnifyingGlassIcon className='size-[18px] shrink-0' />}
+      />
+      <SegmentedControl
+        variant='chips'
+        options={typeFilters}
+        value={typeFilter}
+        onValueChange={setTypeFilter}
+        aria-label='Filter by type'
+      />
+      {isSearching && hasNextPage ? (
+        <div className='flex flex-col gap-1.5'>
+          <span className='text-xs text-muted'>
+            Loading library for search · {loadedCount} of {totalAlbums} albums
+          </span>
+          <div className='h-[3px] overflow-hidden rounded-full bg-border'>
+            <div
+              className='h-full bg-muted transition-[width]'
+              style={{
+                width: `${totalAlbums ? (loadedCount / totalAlbums) * 100 : 0}%`,
+              }}
+            />
+          </div>
+        </div>
+      ) : (
+        status === 'success' && (
+          <span className='text-xs text-muted'>
+            {isSearching || typeFilter !== 'all'
+              ? `${visibleAlbums?.length ?? 0} matching albums`
+              : `${totalAlbums} saved albums`}
+          </span>
+        )
+      )}
+      <div className='-mx-1 min-h-0 flex-1 overflow-y-auto px-1'>
         {status === 'pending' && (
-          <p className='p-2 text-muted'>Loading library...</p>
+          <p className='py-2 text-sm text-muted'>Loading library...</p>
         )}
         {status === 'error' && (
-          <p className='p-2 text-muted'>{error.message}</p>
+          <p className='py-2 text-sm text-muted'>{error.message}</p>
         )}
         {visibleAlbums && (
-          <ul>
+          <ul className='flex flex-col gap-1'>
             {visibleAlbums.map((album) => (
               <li key={album.id}>
                 <LibraryAlbum
@@ -102,13 +132,11 @@ const Library = () => {
           </ul>
         )}
         {visibleAlbums?.length === 0 && !hasNextPage && (
-          <p className='p-2 text-muted'>No albums found.</p>
+          <p className='py-2 text-sm text-muted'>No albums found.</p>
         )}
-        {hasNextPage && (
-          <p ref={ref} className='p-2 text-sm text-muted'>
-            {isSearching
-              ? `Searching... ${albums?.length ?? 0} of ${totalAlbums} albums loaded`
-              : 'Loading more...'}
+        {hasNextPage && !isSearching && (
+          <p ref={ref} className='py-2 text-sm text-muted'>
+            Loading more...
           </p>
         )}
       </div>
