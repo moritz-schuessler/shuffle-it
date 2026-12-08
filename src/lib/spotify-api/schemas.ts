@@ -48,6 +48,25 @@ export const devicesSchema = z.object({
   ),
 });
 
+export const userSchema = z.object({
+  id: z.string(),
+});
+
+export const playlistSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  uri: z.string(),
+  description: z.string().nullable(),
+  snapshot_id: z.string(),
+  owner: z.object({ id: z.string() }),
+  external_urls: z.object({ spotify: z.string() }),
+});
+
+export const playlistsPageSchema = z.object({
+  next: z.string().nullable(),
+  items: z.array(playlistSchema.nullable()),
+});
+
 export const errorResponseSchema = z.object({
   error: z.object({
     status: z.number(),
@@ -57,3 +76,4 @@ export const errorResponseSchema = z.object({
 
 export type Album = z.infer<typeof albumSchema>;
 export type Device = z.infer<typeof devicesSchema>['devices'][number];
+export type Playlist = z.infer<typeof playlistSchema>;

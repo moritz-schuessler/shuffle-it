@@ -10,6 +10,7 @@ import usePlayback from '@/hooks/use-playback';
 import AlbumQueue from '@/app/(app)/@shuffle/album-queue';
 import Devices from '@/app/(app)/@shuffle/devices';
 import FillCard from '@/app/(app)/@shuffle/fill-card';
+import PlaybackMode from '@/app/(app)/@shuffle/playback-mode';
 import LibraryDrawer from '@/components/library/library-drawer';
 
 const Shuffle = () => {
@@ -47,6 +48,7 @@ const Shuffle = () => {
           <PlusIcon />
         </Button>
       </div>
+      <PlaybackMode />
       <div className='flex gap-half'>
         <LibraryDrawer />
         <form
