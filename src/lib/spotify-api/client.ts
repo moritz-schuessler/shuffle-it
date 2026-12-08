@@ -82,8 +82,11 @@ async function spotifyRequest(
 ) {
   const accessToken = await getSpotifyAccessToken();
 
+  // Playlist contents are polled for changes, so responses must never come
+  // from the browser cache.
   const response = await fetch(buildUrl(path, query), {
     method,
+    cache: 'no-store',
     headers: {
       Authorization: `Bearer ${accessToken}`,
       ...(body !== undefined && { 'Content-Type': 'application/json' }),

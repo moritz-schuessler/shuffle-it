@@ -1,36 +1,78 @@
-import { useMutation } from '@tanstack/react-query';
+import {
+  QueryClient,
+  useIsMutating,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { toast } from 'sonner';
 
-import { useQueue, useQueueActions } from '@/hooks/use-queue';
 import usePlaybackMode from '@/hooks/use-playback-mode';
 import usePlaylist from '@/hooks/use-playlist';
+import {
+  playlistMutationKey,
+  playlistMutationScope,
+  useKnownPlaylist,
+  writeToPlaylist,
+} from '@/hooks/use-playlist-sync';
+import { getQueueEntries, useQueue, useQueueActions } from '@/hooks/use-queue';
 import useSelectedDevice from '@/hooks/use-selected-device';
 import { formatCount } from '@/lib/format';
 import { addToPlaybackQueue, startPlayback } from '@/lib/spotify-api/player';
-import {
-  appendPlaylistItems,
-  replacePlaylistItems,
-} from '@/lib/spotify-api/playlists';
 import type { Playlist } from '@/lib/spotify-api/schemas';
 
 interface PlaybackRequest {
-  deviceId: string;
-  uris: string[];
+  deviceId?: string;
   playlist?: Playlist;
+  isReadOnly?: boolean;
 }
 
-// Playing the playlist as context lets Spotify show it as the source and
-// keep playing tracks that are added to it later.
+class NoDeviceError extends Error {
+  constructor() {
+    super('Choose a device to play on.');
+    this.name = 'NoDeviceError';
+  }
+}
+
+// Play replaces the playlist with the whole queue, which is what the queue
+// shows. A read-only playlist holds items the queue cannot show, so only the
+// new entries are appended there. Playing the playlist as context lets
+// Spotify show it as the source and keep playing tracks appended later.
 const playPlaylist = async (
+  queryClient: QueryClient,
   deviceId: string,
   playlist: Playlist,
-  uris: string[],
+  isReadOnly: boolean,
 ) => {
-  await replacePlaylistItems(playlist.id, uris);
+  const entries = getQueueEntries(queryClient);
+
+  if (isReadOnly) {
+    await writeToPlaylist(
+      queryClient,
+      playlist.id,
+      entries.filter((entry) => !entry.synced),
+      'append',
+    );
+  } else {
+    await writeToPlaylist(queryClient, playlist.id, entries, 'replace');
+  }
+
   await startPlayback(deviceId, {
     context_uri: playlist.uri,
     offset: { position: 0 },
   });
+};
+
+const appendToPlaylist = async (
+  queryClient: QueryClient,
+  playlist: Playlist,
+) => {
+  const newEntries = getQueueEntries(queryClient).filter(
+    (entry) => !entry.synced,
+  );
+
+  await writeToPlaylist(queryClient, playlist.id, newEntries, 'append');
+
+  return newEntries.length;
 };
 
 // The Spotify queue takes one track per request; sequential requests keep
@@ -42,54 +84,113 @@ const queueTracks = async (deviceId: string, uris: string[]) => {
 };
 
 const usePlayback = () => {
+  const queryClient = useQueryClient();
   const { entries } = useQueue();
   const { clear } = useQueueActions();
   const { mode } = usePlaybackMode();
-  const { data: playlist } = usePlaylist({ enabled: mode === 'playlist' });
+  const { data: loadedPlaylist } = usePlaylist({
+    enabled: mode === 'playlist',
+  });
   const { data: deviceId } = useSelectedDevice();
+  const isSyncing = useIsMutating({ mutationKey: playlistMutationKey }) > 0;
 
+  const playlist = mode === 'playlist' ? loadedPlaylist : undefined;
+  const known = useKnownPlaylist(playlist?.id);
+
+  // In playlist mode the queue mirrors the playlist and stays; in direct
+  // mode it is used up.
   const play = useMutation({
-    mutationFn: ({ deviceId, uris, playlist }: PlaybackRequest) =>
-      playlist
-        ? playPlaylist(deviceId, playlist, uris)
-        : startPlayback(deviceId, { uris }),
+    mutationKey: playlistMutationKey,
+    scope: playlistMutationScope,
+    mutationFn: async ({
+      deviceId,
+      playlist,
+      isReadOnly = false,
+    }: PlaybackRequest) => {
+      if (!deviceId) {
+        throw new NoDeviceError();
+      }
+
+      if (playlist) {
+        await playPlaylist(queryClient, deviceId, playlist, isReadOnly);
+        return;
+      }
+
+      await startPlayback(deviceId, {
+        uris: getQueueEntries(queryClient).map((entry) => entry.uri),
+      });
+      clear();
+    },
     onSuccess: (_, { playlist }) => {
       toast.success(playlist ? `Playing “${playlist.name}”` : 'Playing queue');
-      clear();
+    },
+    onError: (error) => {
+      if (error instanceof NoDeviceError) {
+        toast.error(error.message);
+      }
     },
   });
 
-  // Adds to what is already playing without restarting it: the Spotify queue
-  // in direct mode, the end of the playlist in playlist mode.
+  // Adds to what is already playing without restarting it: the end of the
+  // playlist in playlist mode, the Spotify queue in direct mode.
   const append = useMutation({
-    mutationFn: ({ deviceId, uris, playlist }: PlaybackRequest) =>
-      playlist
-        ? appendPlaylistItems(playlist.id, uris)
-        : queueTracks(deviceId, uris),
-    onSuccess: (_, { uris, playlist }) => {
-      const tracks = formatCount(uris.length, 'track');
+    mutationKey: playlistMutationKey,
+    scope: playlistMutationScope,
+    mutationFn: async ({ deviceId, playlist }: PlaybackRequest) => {
+      if (playlist) {
+        return appendToPlaylist(queryClient, playlist);
+      }
+
+      if (!deviceId) {
+        throw new NoDeviceError();
+      }
+
+      const uris = getQueueEntries(queryClient).map((entry) => entry.uri);
+
+      await queueTracks(deviceId, uris);
+      clear();
+
+      return uris.length;
+    },
+    onError: (error) => {
+      if (error instanceof NoDeviceError) {
+        toast.error(error.message);
+      }
+    },
+    onSuccess: (trackCount, { playlist }) => {
+      const tracks = formatCount(trackCount, 'track');
 
       toast.success(
         playlist
           ? `Added ${tracks} to “${playlist.name}”`
           : `Added ${tracks} to your Spotify queue`,
       );
-      clear();
     },
   });
 
-  const uris = entries.map((entry) => entry.uri);
-  const isBusy = play.isPending || append.isPending;
-  const request =
-    deviceId && uris.length > 0 && (mode === 'direct' || playlist)
-      ? { deviceId, uris, playlist: mode === 'playlist' ? playlist : undefined }
-      : null;
+  const hasNewEntries = entries.some((entry) => !entry.synced);
+  // In playlist mode the app must have read the playlist once, otherwise it
+  // would write without knowing what is there.
+  const hasTarget = mode === 'direct' || (playlist !== undefined && !!known);
+  const canPlay =
+    !isSyncing && hasTarget && Boolean(deviceId) && entries.length > 0;
+  const canAppend =
+    !isSyncing &&
+    (playlist
+      ? !!known && hasNewEntries
+      : Boolean(deviceId) && entries.length > 0);
 
   return {
     mode,
-    canPlay: request !== null && !isBusy,
-    play: () => request && play.mutate(request),
-    append: () => request && append.mutate(request),
+    canPlay,
+    canAppend,
+    play: () =>
+      play.mutate({
+        deviceId: deviceId ?? undefined,
+        playlist,
+        isReadOnly: known?.isReadOnly,
+      }),
+    append: () => append.mutate({ deviceId: deviceId ?? undefined, playlist }),
   };
 };
 

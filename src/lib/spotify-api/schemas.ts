@@ -16,7 +16,7 @@ const trackSchema = z.object({
   duration_ms: z.number(),
 });
 
-export const albumSchema = z.object({
+const albumInfoSchema = z.object({
   id: z.string(),
   name: z.string(),
   uri: z.string(),
@@ -24,6 +24,9 @@ export const albumSchema = z.object({
   total_tracks: z.number(),
   images: z.array(imageSchema),
   artists: z.array(artistSchema),
+});
+
+export const albumSchema = albumInfoSchema.extend({
   tracks: z.object({
     items: z.array(trackSchema),
   }),
@@ -57,7 +60,6 @@ export const playlistSchema = z.object({
   name: z.string(),
   uri: z.string(),
   description: z.string().nullable(),
-  snapshot_id: z.string(),
   owner: z.object({ id: z.string() }),
   external_urls: z.object({ spotify: z.string() }),
 });
@@ -67,8 +69,22 @@ export const playlistsPageSchema = z.object({
   items: z.array(playlistSchema.nullable()),
 });
 
-export const snapshotSchema = z.object({
-  snapshot_id: z.string(),
+export const playlistTrackSchema = trackSchema.extend({
+  album: albumInfoSchema,
+});
+
+// Entries stay unparsed here: playlists can also hold episodes and local
+// files, which the app cannot show. The Feb 2026 API renamed `track` to
+// `item`; both are accepted.
+export const playlistItemsPageSchema = z.object({
+  next: z.string().nullable(),
+  items: z.array(
+    z.object({
+      is_local: z.boolean().optional(),
+      item: z.unknown().optional(),
+      track: z.unknown().optional(),
+    }),
+  ),
 });
 
 export const errorResponseSchema = z.object({
@@ -80,4 +96,6 @@ export const errorResponseSchema = z.object({
 
 export type Album = z.infer<typeof albumSchema>;
 export type Device = z.infer<typeof devicesSchema>['devices'][number];
+export type AlbumInfo = z.infer<typeof albumInfoSchema>;
 export type Playlist = z.infer<typeof playlistSchema>;
+export type PlaylistTrack = z.infer<typeof playlistTrackSchema>;

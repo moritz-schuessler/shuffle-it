@@ -9,12 +9,13 @@ import {
   createAlbumEntries,
   getQueueTotals,
   groupIntoBlocks,
+  mergePlaylistIntoQueue,
   moveBlock,
   QueueEntry,
   QueueSource,
   shuffleBlocks,
 } from '@/lib/queue/model';
-import type { Album } from '@/lib/spotify-api/schemas';
+import type { Album, PlaylistTrack } from '@/lib/spotify-api/schemas';
 
 // Client-only state: written through setQueryData, never fetched. A refetch
 // (e.g. a global invalidate) only returns what is already cached.
@@ -62,6 +63,27 @@ const removeRandomAlbums = (queryClient: QueryClient) =>
     entries.filter((entry) => entry.source !== 'random'),
   );
 
+const setSynced = (
+  queryClient: QueryClient,
+  keys: Set<string>,
+  synced: boolean,
+) =>
+  updateQueue(queryClient, (entries) =>
+    entries.map((entry) =>
+      keys.has(entry.key) ? { ...entry, synced } : entry,
+    ),
+  );
+
+const mergePlaylist = (queryClient: QueryClient, tracks: PlaylistTrack[]) =>
+  updateQueue(queryClient, (entries) =>
+    mergePlaylistIntoQueue(entries, tracks),
+  );
+
+const removeSynced = (queryClient: QueryClient) =>
+  updateQueue(queryClient, (entries) =>
+    entries.filter((entry) => !entry.synced),
+  );
+
 const useQueueActions = () => {
   const queryClient = useQueryClient();
 
@@ -83,7 +105,10 @@ const useQueueActions = () => {
 export {
   appendAlbum,
   getQueueEntries,
+  mergePlaylist,
   removeRandomAlbums,
+  removeSynced,
+  setSynced,
   useQueue,
   useQueueActions,
 };

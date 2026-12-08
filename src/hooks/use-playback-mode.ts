@@ -17,14 +17,16 @@ const playbackModeQueryOptions = queryOptions({
 
 const usePlaybackMode = () => {
   const queryClient = useQueryClient();
-  const { data: mode = 'direct' } = useQuery(playbackModeQueryOptions);
+  const { data: mode = 'direct', isSuccess } = useQuery(
+    playbackModeQueryOptions,
+  );
 
   const setMode = (next: PlaybackMode) => {
     writeStorage(playbackModeKey, next);
     queryClient.setQueryData(playbackModeQueryOptions.queryKey, next);
   };
 
-  return { mode, setMode };
+  return { mode, isLoaded: isSuccess, setMode };
 };
 
 export default usePlaybackMode;

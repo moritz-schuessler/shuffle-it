@@ -6,6 +6,8 @@ import { PlusIcon, TrackNextIcon } from '@radix-ui/react-icons';
 
 import { useAddRandomAlbum } from '@/hooks/use-random-albums';
 import { useQueue } from '@/hooks/use-queue';
+import usePlaybackMode from '@/hooks/use-playback-mode';
+import usePlaylistSync from '@/hooks/use-playlist-sync';
 import usePlayback from '@/hooks/use-playback';
 import AlbumQueue from '@/app/(app)/@shuffle/album-queue';
 import Devices from '@/app/(app)/@shuffle/devices';
@@ -17,22 +19,26 @@ const Shuffle = () => {
   const { mutate: addRandomAlbum } = useAddRandomAlbum();
   const playback = usePlayback();
   const { entries } = useQueue();
+  const { mode, isLoaded: isModeLoaded } = usePlaybackMode();
+
+  usePlaylistSync();
 
   const hasCheckedInitialQueue = useRef(false);
 
   // The queue outlives this page in the query cache, so only an empty queue
-  // gets a starting album. The ref keeps Strict Mode from adding two.
+  // gets a starting album. In playlist mode the playlist fills the queue
+  // instead. The ref keeps Strict Mode from adding two.
   useEffect(() => {
-    if (hasCheckedInitialQueue.current) {
+    if (!isModeLoaded || hasCheckedInitialQueue.current) {
       return;
     }
 
     hasCheckedInitialQueue.current = true;
 
-    if (entries.length === 0) {
+    if (mode === 'direct' && entries.length === 0) {
       addRandomAlbum();
     }
-  }, [entries.length, addRandomAlbum]);
+  }, [isModeLoaded, mode, entries.length, addRandomAlbum]);
 
   return (
     <main className='flex min-h-0 w-full flex-1 flex-col gap-half'>
@@ -54,7 +60,7 @@ const Shuffle = () => {
         <Devices />
         <Button
           onClick={playback.append}
-          disabled={!playback.canPlay}
+          disabled={!playback.canAppend}
           className='flex shrink-0 items-center justify-center gap-1 px-3'
         >
           <TrackNextIcon aria-hidden className='size-4' />

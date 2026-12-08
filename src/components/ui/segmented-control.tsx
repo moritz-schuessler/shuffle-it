@@ -10,6 +10,7 @@ interface Props<Value extends string> {
   options: readonly Option<Value>[];
   value: Value;
   onValueChange: (value: Value) => void;
+  disabled?: boolean;
   'aria-label': string;
 }
 
@@ -18,9 +19,11 @@ const SegmentedControl = <Value extends string>({
   options,
   value,
   onValueChange,
+  disabled,
   'aria-label': ariaLabel,
 }: Props<Value>) => (
   <ToggleGroup
+    disabled={disabled}
     value={[value]}
     onValueChange={(values) => {
       const next = options.find((option) => option.value === values[0]);
@@ -36,7 +39,7 @@ const SegmentedControl = <Value extends string>({
       <Toggle
         key={option.value}
         value={option.value}
-        className='rounded-md bg-button px-3 py-1 text-sm hover:bg-hover-100 data-pressed:bg-button-secondary data-pressed:text-black'
+        className='rounded-md bg-button px-3 py-1 text-sm hover:bg-hover-100 data-disabled:opacity-40 data-pressed:bg-button-secondary data-pressed:text-black'
       >
         {option.label}
       </Toggle>
