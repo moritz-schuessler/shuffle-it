@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { getDevices } from '@/lib/spotify-api';
-import { getSession } from 'next-auth/react';
+import { getSpotifyAccessToken } from '@/lib/auth/auth-client';
 
 const useDevices = () => {
   const queryClient = useQueryClient();
@@ -29,17 +29,9 @@ const useDevices = () => {
 };
 
 const queryFunction = async () => {
-  const session = await getSession();
+  const accessToken = await getSpotifyAccessToken();
 
-  if (!session) {
-    throw new Error('No Session');
-  }
-
-  if (Date.now() >= session.expires_at) {
-    throw new Error('Access Token is invalid');
-  }
-
-  return (await getDevices(session.access_token)).devices;
+  return (await getDevices(accessToken)).devices;
 };
 
 export default useDevices;
