@@ -1,35 +1,40 @@
 import Link from 'next/link';
 
-import Button from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import GithubIcon from '@/assets/icons/github-icon';
 import SpotifyIcon from '@/assets/icons/spotify-icon';
+
+const ghostLink = buttonVariants({ variant: 'ghost' });
 
 const Footer = () => {
   return (
     <footer className='flex items-center justify-between'>
       <div className='flex gap-half'>
-        <Button variant='ghost'>
-          <Link href={'https://moritzschuessler.dev/'} target='_blank'>
-            moritzschuessler © {new Date().getFullYear()}
-          </Link>
-        </Button>
-        <Button variant='ghost' asChild>
-          <Link href={'https://open.spotify.com/'} target='_blank'>
-            <SpotifyIcon color='white' />
-          </Link>
-        </Button>
-        <Button variant='ghost' asChild>
-          <Link
-            href={'https://github.com/moritz-schuessler/shuffle-it'}
-            target='_blank'
-          >
-            <GithubIcon color='white' />
-          </Link>
-        </Button>
+        <Link
+          href={'https://moritzschuessler.dev/'}
+          target='_blank'
+          className={ghostLink}
+        >
+          moritzschuessler © {new Date().getFullYear()}
+        </Link>
+        <Link
+          href={'https://open.spotify.com/'}
+          target='_blank'
+          className={ghostLink}
+        >
+          <SpotifyIcon color='white' />
+        </Link>
+        <Link
+          href={'https://github.com/moritz-schuessler/shuffle-it'}
+          target='_blank'
+          className={ghostLink}
+        >
+          <GithubIcon color='white' />
+        </Link>
       </div>
-      <Button variant='ghost' asChild>
-        <Link href={'/privacy'}>Privacy</Link>
-      </Button>
+      <Link href={'/privacy'} className={ghostLink}>
+        Privacy
+      </Link>
     </footer>
   );
 };

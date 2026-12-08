@@ -1,9 +1,8 @@
-'use client';
-
-import { ButtonHTMLAttributes } from 'react';
-import { Slot } from '@radix-ui/react-slot';
+import { Button as ButtonPrimitive } from '@base-ui/react/button';
 import { cva, VariantProps } from 'class-variance-authority';
 
+// Links keep their own semantics; style them with buttonVariants instead of
+// rendering them through Button.
 const buttonVariants = cva(['transition duration-75 rounded-md px-2 py-2'], {
   variants: {
     variant: {
@@ -19,16 +18,18 @@ const buttonVariants = cva(['transition duration-75 rounded-md px-2 py-2'], {
 });
 
 interface Props
-  extends
-    ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
-  asChild?: boolean;
+  extends ButtonPrimitive.Props, VariantProps<typeof buttonVariants> {
+  className?: string;
 }
 
-const Button = ({ className, variant, asChild = false, ...props }: Props) => {
-  const Comp = asChild ? Slot : 'button';
-
-  return <Comp className={buttonVariants({ variant, className })} {...props} />;
+const Button = ({ className, variant, ...props }: Props) => {
+  return (
+    <ButtonPrimitive
+      className={buttonVariants({ variant, className })}
+      {...props}
+    />
+  );
 };
 
+export { buttonVariants };
 export default Button;
