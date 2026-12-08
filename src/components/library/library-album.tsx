@@ -4,6 +4,7 @@ import { CheckIcon, PlusIcon } from '@radix-ui/react-icons';
 import Button from '@/components/ui/button';
 import { useQueueActions } from '@/hooks/use-queue';
 import { formatCount } from '@/lib/format';
+import type { Album } from '@/lib/spotify-api/schemas';
 
 const albumTypeLabels: Record<string, string> = {
   album: 'Album',

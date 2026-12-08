@@ -1,24 +1,10 @@
-const putPlayback = async (
-  access_token: string,
-  uris: string[],
-  deviceId: string,
-) => {
-  const response = await fetch(
-    `https://api.spotify.com/v1/me/player/play?device_id=${deviceId}`,
-    {
-      method: 'PUT',
-      headers: {
-        Authorization: `Bearer ${access_token}`,
-      },
-      body: JSON.stringify({
-        uris,
-      }),
-    },
-  );
+import spotifyRequest from '@/lib/spotify-api/client';
 
-  if (!response.ok) {
-    throw new Error();
-  }
-};
+const putPlayback = (uris: string[], deviceId: string) =>
+  spotifyRequest('/me/player/play', {
+    method: 'PUT',
+    query: { device_id: deviceId },
+    body: { uris },
+  });
 
 export default putPlayback;

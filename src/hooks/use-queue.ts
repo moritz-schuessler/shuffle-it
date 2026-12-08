@@ -14,6 +14,7 @@ import {
   QueueSource,
   shuffleBlocks,
 } from '@/lib/queue/model';
+import type { Album } from '@/lib/spotify-api/schemas';
 
 // Client-only state: written through setQueryData, never fetched. A refetch
 // (e.g. a global invalidate) only returns what is already cached.

@@ -1,12 +1,10 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { getAlbums } from '@/lib/spotify-api';
-import { getSpotifyAccessToken } from '@/lib/auth/auth-client';
 
 const useLibrary = () => {
   return useInfiniteQuery({
     queryKey: ['albums'],
-    queryFn: ({ pageParam }) =>
-      queryFunction(pageParam.offset, pageParam.limit),
+    queryFn: ({ pageParam }) => getAlbums(pageParam.offset, pageParam.limit),
     initialPageParam: { offset: 0, limit: 50 },
     getNextPageParam: (lastPage) => {
       if (lastPage.next) {
@@ -17,12 +15,6 @@ const useLibrary = () => {
       }
     },
   });
-};
-
-const queryFunction = async (offset: number, limit: number) => {
-  const accessToken = await getSpotifyAccessToken();
-
-  return await getAlbums(accessToken, offset, limit);
 };
 
 export default useLibrary;

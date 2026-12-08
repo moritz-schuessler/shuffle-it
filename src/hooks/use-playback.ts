@@ -1,7 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 
 import { putPlayback } from '@/lib/spotify-api';
-import { getSpotifyAccessToken } from '@/lib/auth/auth-client';
 import { toast } from 'sonner';
 import { useQueue, useQueueActions } from '@/hooks/use-queue';
 
@@ -11,7 +10,7 @@ const usePlayback = () => {
 
   const mutation = useMutation({
     mutationFn: ({ device, uris }: { device: string; uris: string[] }) =>
-      mutationFunction(device, uris),
+      putPlayback(uris, device),
     onSuccess: () => {
       toast.success('Played Queue');
       clear();
@@ -27,12 +26,6 @@ const usePlayback = () => {
   };
 
   return { isPending: mutation.isPending, playQueue };
-};
-
-const mutationFunction = async (device: string, uris: string[]) => {
-  const accessToken = await getSpotifyAccessToken();
-
-  await putPlayback(accessToken, uris, device);
 };
 
 export default usePlayback;

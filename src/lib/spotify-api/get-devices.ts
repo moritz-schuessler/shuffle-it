@@ -1,16 +1,15 @@
-const getDevices = async (access_token: string) => {
-  const response = await fetch(`https://api.spotify.com/v1/me/player/devices`, {
-    method: 'GET',
-    headers: {
-      Authorization: `Bearer ${access_token}`,
-    },
+import spotifyRequest from '@/lib/spotify-api/client';
+import { devicesSchema } from '@/lib/spotify-api/schemas';
+
+const getDevices = async () => {
+  const { devices } = await spotifyRequest('/me/player/devices', {
+    schema: devicesSchema,
   });
 
-  if (!response.ok) {
-    throw new Error();
-  }
-
-  return (await response.json()) as DevicesResponse;
+  // Devices without an id (e.g. restricted ones) cannot be targeted.
+  return devices.flatMap((device) =>
+    device.id ? [{ ...device, id: device.id }] : [],
+  );
 };
 
 export default getDevices;

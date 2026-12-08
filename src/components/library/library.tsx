@@ -9,6 +9,7 @@ import LibraryAlbum from '@/components/library/library-album';
 import useLibrary from '@/hooks/use-library';
 import { useQueue } from '@/hooks/use-queue';
 import { matchesAlbumQuery } from '@/lib/search';
+import type { Album } from '@/lib/spotify-api/schemas';
 
 const typeFilters = [
   { value: 'all', label: 'All' },

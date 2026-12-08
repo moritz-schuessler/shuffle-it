@@ -1,3 +1,5 @@
+import type { Album } from '@/lib/spotify-api/schemas';
+
 // Random albums came from fill up or the random button; re-roll replaces them.
 export type QueueSource = 'manual' | 'random';
 
