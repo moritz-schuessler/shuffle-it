@@ -1,4 +1,9 @@
-import { QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  QueryClient,
+  queryOptions,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import {
   createAlbumEntries,
@@ -7,15 +12,19 @@ import {
   QueueEntry,
 } from '@/lib/queue/model';
 
-const queueQueryKey = ['queue'];
+// Client-only state: written through setQueryData, never fetched. A refetch
+// (e.g. a global invalidate) only returns what is already cached.
+const queueQueryOptions = queryOptions({
+  queryKey: ['queue'],
+  queryFn: ({ client, queryKey }): QueueEntry[] =>
+    client.getQueryData(queryKey) ?? [],
+  initialData: (): QueueEntry[] => [],
+  staleTime: Infinity,
+  gcTime: Infinity,
+});
 
-// The queue lives only in the query cache and never fetches.
 const useQueue = () => {
-  const { data: entries } = useQuery<QueueEntry[]>({
-    queryKey: queueQueryKey,
-    initialData: [],
-    enabled: false,
-  });
+  const { data: entries } = useQuery(queueQueryOptions);
 
   const blocks = groupIntoBlocks(entries);
 
@@ -26,7 +35,7 @@ const updateQueue = (
   queryClient: QueryClient,
   update: (entries: QueueEntry[]) => QueueEntry[],
 ) => {
-  queryClient.setQueryData<QueueEntry[]>(queueQueryKey, (entries = []) =>
+  queryClient.setQueryData(queueQueryOptions.queryKey, (entries = []) =>
     update(entries),
   );
 };
