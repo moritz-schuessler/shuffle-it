@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 
 import '@/globals.css';
-import auth from '@/lib/auth/auth';
+import getSession from '@/lib/auth/session';
 
 interface Props {
   children: ReactNode;
@@ -11,11 +11,11 @@ interface Props {
 }
 
 const AppLayout = async ({ children, shuffle, library, signin }: Props) => {
-  const session = await auth();
+  const session = await getSession();
 
   if (!session) {
     return (
-      <div className='gap-default flex h-full justify-between overflow-hidden'>
+      <div className='flex h-full justify-between gap-default overflow-hidden'>
         {signin}
       </div>
     );
@@ -24,7 +24,7 @@ const AppLayout = async ({ children, shuffle, library, signin }: Props) => {
   return (
     <>
       {children}
-      <div className='gap-half flex h-full flex-col justify-between overflow-hidden sm:flex-row'>
+      <div className='flex h-full flex-col justify-between gap-half overflow-hidden sm:flex-row'>
         {shuffle}
         {library}
       </div>
