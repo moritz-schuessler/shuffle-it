@@ -1,5 +1,10 @@
+import type { Album } from '@/lib/spotify-api/schemas';
+
 const normalize = (value: string) =>
-  value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase();
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase();
 
 // Every word of the query has to appear somewhere in the album name or its
 // artists, in any order.

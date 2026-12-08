@@ -1,3 +1,9 @@
+import type {
+  Album,
+  AlbumInfo,
+  PlaylistTrack,
+} from '@/lib/spotify-api/schemas';
+
 // Random albums came from fill up or the random button; re-roll replaces them.
 export type QueueSource = 'manual' | 'random';
 
@@ -16,12 +22,16 @@ export interface QueueEntry {
   durationMs: number;
   album: QueueAlbum;
   source: QueueSource;
+  // In playlist mode: already part of the Spotify playlist. New entries wait
+  // for Append or Play.
+  synced: boolean;
 }
 
 export interface QueueBlock {
   key: string;
   album: QueueAlbum;
   source: QueueSource;
+  synced: boolean;
   entries: QueueEntry[];
   durationMs: number;
 }
@@ -34,7 +44,7 @@ export interface QueueTotals {
 
 const createKey = () => crypto.randomUUID();
 
-const toQueueAlbum = (album: Album): QueueAlbum => ({
+const toQueueAlbum = (album: AlbumInfo): QueueAlbum => ({
   id: album.id,
   name: album.name,
   artists: album.artists.map((artist) => artist.name),
@@ -64,7 +74,48 @@ export const createAlbumEntries = (
     durationMs: track.duration_ms,
     album: queueAlbum,
     source,
+    synced: false,
   }));
+};
+
+// The playlist only stores tracks, so consecutive tracks of one album form a
+// block again. Whether an album was random is only known for albums this
+// browser queued before.
+const entriesFromPlaylist = (
+  tracks: PlaylistTrack[],
+  sourceByAlbumId: Map<string, QueueSource>,
+): QueueEntry[] => {
+  let groupKey = '';
+
+  return tracks.map((track, index) => {
+    if (tracks[index - 1]?.album.id !== track.album.id) {
+      groupKey = `playlist-${index}-${track.album.id}`;
+    }
+
+    return {
+      key: `playlist-${index}-${track.uri}`,
+      groupKey,
+      uri: track.uri,
+      durationMs: track.duration_ms,
+      album: toQueueAlbum(track.album),
+      source: sourceByAlbumId.get(track.album.id) ?? 'manual',
+      synced: true,
+    };
+  });
+};
+
+export const mergePlaylistIntoQueue = (
+  entries: QueueEntry[],
+  tracks: PlaylistTrack[],
+) => {
+  const sourceByAlbumId = new Map(
+    entries.map((entry) => [entry.album.id, entry.source]),
+  );
+
+  return [
+    ...entriesFromPlaylist(tracks, sourceByAlbumId),
+    ...entries.filter((entry) => !entry.synced),
+  ];
 };
 
 // Only consecutive entries form a block, so an album that was split by
@@ -85,6 +136,7 @@ export const groupIntoBlocks = (entries: QueueEntry[]): QueueBlock[] => {
       key: entry.groupKey,
       album: entry.album,
       source: entry.source,
+      synced: entry.synced,
       entries: [entry],
       durationMs: entry.durationMs,
     });
@@ -125,7 +177,13 @@ export const moveBlock = (
   const from = blocks.findIndex((block) => block.key === groupKey);
   const to = from + offset;
 
-  if (from === -1 || to < 0 || to >= blocks.length) {
+  // Blocks stay on their side of the playlist boundary.
+  if (
+    from === -1 ||
+    to < 0 ||
+    to >= blocks.length ||
+    blocks[from].synced !== blocks[to].synced
+  ) {
     return entries;
   }
 
@@ -135,13 +193,24 @@ export const moveBlock = (
   return reordered.flatMap((block) => block.entries);
 };
 
+const shuffle = <Item>(items: Item[]) => {
+  const shuffled = [...items];
+
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  return shuffled;
+};
+
+// Synced and new blocks are shuffled separately so the playlist boundary
+// stays intact.
 export const shuffleBlocks = (entries: QueueEntry[]) => {
   const blocks = groupIntoBlocks(entries);
 
-  for (let i = blocks.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [blocks[i], blocks[j]] = [blocks[j], blocks[i]];
-  }
-
-  return blocks.flatMap((block) => block.entries);
+  return [
+    ...shuffle(blocks.filter((block) => block.synced)),
+    ...shuffle(blocks.filter((block) => !block.synced)),
+  ].flatMap((block) => block.entries);
 };
