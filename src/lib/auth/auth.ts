@@ -16,6 +16,8 @@ const scope = [
   'user-library-read',
   'user-modify-playback-state',
   'user-read-playback-state',
+  'playlist-read-private',
+  'playlist-modify-private',
 ];
 
 // Without a database Better Auth runs stateless: session and Spotify tokens
