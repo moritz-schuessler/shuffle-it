@@ -26,7 +26,7 @@ const LibraryAlbum = ({ album, isQueued }: Props) => {
       variant='ghost'
       onClick={() => addAlbum(album)}
       aria-label={`Add ${album.name} to queue`}
-      className='flex w-full items-center gap-2 p-half text-left'
+      className='flex w-full items-center gap-2 p-2 text-left'
     >
       <div className='size-12 shrink-0'>
         {cover && (
@@ -42,17 +42,17 @@ const LibraryAlbum = ({ album, isQueued }: Props) => {
       </div>
       <div className='flex min-w-0 flex-1 flex-col'>
         <span className='truncate'>{album.name}</span>
-        <span className='truncate text-sm text-foreground-200'>
+        <span className='truncate text-sm text-muted'>
           {album.artists.map((artist) => artist.name).join(', ')}
         </span>
-        <span className='flex items-center gap-1 text-xs text-foreground-200'>
+        <span className='flex items-center gap-1 text-xs text-muted'>
           <span className='rounded border border-border px-1'>
             {albumTypeLabels[album.album_type] ?? album.album_type}
           </span>
           {formatCount(album.total_tracks, 'track')}
         </span>
       </div>
-      <div className='shrink-0 p-half'>
+      <div className='shrink-0 p-2'>
         {isQueued ? (
           <CheckIcon aria-label='In queue' />
         ) : (

@@ -1,40 +1,31 @@
 import Link from 'next/link';
 
-import { buttonVariants } from '@/components/ui/button';
-import GithubIcon from '@/assets/icons/github-icon';
-import SpotifyIcon from '@/assets/icons/spotify-icon';
-
-const ghostLink = buttonVariants({ variant: 'ghost' });
+const linkClass =
+  'rounded outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-faint';
 
 const Footer = () => {
   return (
-    <footer className='flex items-center justify-between'>
-      <div className='flex gap-half'>
+    <footer className='flex flex-wrap justify-between gap-x-6 gap-y-3 text-sm text-muted'>
+      <div className='flex flex-wrap gap-5'>
         <Link
-          href={'https://moritzschuessler.dev/'}
+          href='https://moritzschuessler.dev/'
           target='_blank'
-          className={ghostLink}
+          className={linkClass}
         >
-          moritzschuessler © {new Date().getFullYear()}
+          © {new Date().getFullYear()} moritzschuessler
+        </Link>
+        <Link href='/privacy' className={linkClass}>
+          Privacy
         </Link>
         <Link
-          href={'https://open.spotify.com/'}
+          href='https://github.com/moritz-schuessler/shuffle-it'
           target='_blank'
-          className={ghostLink}
+          className={linkClass}
         >
-          <SpotifyIcon color='white' />
-        </Link>
-        <Link
-          href={'https://github.com/moritz-schuessler/shuffle-it'}
-          target='_blank'
-          className={ghostLink}
-        >
-          <GithubIcon color='white' />
+          GitHub
         </Link>
       </div>
-      <Link href={'/privacy'} className={ghostLink}>
-        Privacy
-      </Link>
+      <span>Not affiliated with Spotify.</span>
     </footer>
   );
 };

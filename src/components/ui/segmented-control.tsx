@@ -33,13 +33,13 @@ const SegmentedControl = <Value extends string>({
       }
     }}
     aria-label={ariaLabel}
-    className='flex gap-half'
+    className='flex gap-2'
   >
     {options.map((option) => (
       <Toggle
         key={option.value}
         value={option.value}
-        className='rounded-md bg-button px-3 py-1 text-sm hover:bg-hover-100 data-disabled:opacity-40 data-pressed:bg-button-secondary data-pressed:text-black'
+        className='rounded-md bg-elevated px-3 py-1 text-sm hover:bg-white/10 data-disabled:opacity-40 data-pressed:bg-foreground data-pressed:text-black'
       >
         {option.label}
       </Toggle>

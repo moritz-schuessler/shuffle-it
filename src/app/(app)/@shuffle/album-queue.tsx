@@ -40,7 +40,7 @@ const QueueBlockRow = ({
   const { removeBlock, moveBlock } = useQueueActions();
 
   return (
-    <div className='flex items-center justify-between rounded-md bg-background-200 p-half'>
+    <div className='flex items-center justify-between rounded-md bg-surface p-2'>
       <div className='flex items-center gap-2 overflow-hidden'>
         <div className='size-17 shrink-0'>
           {block.album.imageUrl && (
@@ -56,10 +56,10 @@ const QueueBlockRow = ({
         </div>
         <div className='flex flex-col overflow-hidden'>
           <span className='truncate'>{block.album.name}</span>
-          <span className='truncate text-foreground-200'>
+          <span className='truncate text-muted'>
             {block.album.artists.join(', ')}
           </span>
-          <span className='flex items-center gap-1 truncate text-sm text-foreground-200'>
+          <span className='flex items-center gap-1 truncate text-sm text-muted'>
             {block.source === 'random' && (
               <span className='rounded border border-border px-1 text-xs'>
                 Random
@@ -124,13 +124,13 @@ const AlbumQueue = () => {
 
   return (
     <>
-      <div className='flex items-center justify-between gap-half px-half'>
-        <span className='text-foreground-200'>
+      <div className='flex items-center justify-between gap-2 px-2'>
+        <span className='text-muted'>
           {formatCount(totals.albumCount, 'album')} ·{' '}
           {formatCount(totals.trackCount, 'track')} ·{' '}
           {formatDuration(totals.durationMs)}
         </span>
-        <div className='flex shrink-0 gap-half'>
+        <div className='flex shrink-0 gap-2'>
           {isReordering && (
             <Button
               variant='ghost'
@@ -145,7 +145,7 @@ const AlbumQueue = () => {
           <Toggle
             pressed={isReordering}
             onPressedChange={setIsReordering}
-            className='rounded-md px-2 py-1 text-sm hover:bg-hover-100 data-pressed:bg-button-secondary data-pressed:text-black'
+            className='rounded-md px-2 py-1 text-sm hover:bg-white/10 data-pressed:bg-foreground data-pressed:text-black'
           >
             {isReordering ? 'Done' : 'Reorder'}
           </Toggle>
@@ -154,11 +154,9 @@ const AlbumQueue = () => {
       {sections.map(
         (section) =>
           section.blocks.length > 0 && (
-            <section key={section.title} className='flex flex-col gap-half'>
+            <section key={section.title} className='flex flex-col gap-2'>
               {mode === 'playlist' && (
-                <h3 className='px-half text-sm text-foreground-200'>
-                  {section.title}
-                </h3>
+                <h3 className='px-2 text-sm text-muted'>{section.title}</h3>
               )}
               {section.blocks.map((block, index) => (
                 <QueueBlockRow

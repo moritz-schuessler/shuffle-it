@@ -50,7 +50,7 @@ const PlaybackMode = () => {
   const isSyncing = useIsMutating({ mutationKey: playlistMutationKey }) > 0;
 
   return (
-    <div className='flex flex-wrap items-center justify-between gap-half text-sm text-foreground-200'>
+    <div className='flex flex-wrap items-center justify-between gap-2 text-sm text-muted'>
       <SegmentedControl
         options={modeOptions}
         value={mode}

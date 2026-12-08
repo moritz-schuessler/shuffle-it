@@ -9,7 +9,7 @@ interface Props extends InputPrimitive.Props {
 const Input = ({ className, ...props }: Props) => (
   <InputPrimitive
     className={classNames(
-      'h-10 w-full rounded-md bg-button px-3 text-sm outline-hidden placeholder:text-foreground-200 focus-visible:ring-2 focus-visible:ring-hover-100 any-pointer-coarse:text-base',
+      'h-10 w-full rounded-md bg-elevated px-3 text-sm outline-hidden placeholder:text-muted focus-visible:ring-2 focus-visible:ring-faint any-pointer-coarse:text-base',
       className,
     )}
     {...props}

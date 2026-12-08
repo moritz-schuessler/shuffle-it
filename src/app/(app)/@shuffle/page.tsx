@@ -41,8 +41,8 @@ const Shuffle = () => {
   }, [isModeLoaded, mode, entries.length, addRandomAlbum]);
 
   return (
-    <main className='flex min-h-0 w-full flex-1 flex-col gap-half'>
-      <div className='flex min-h-0 flex-1 flex-col gap-half overflow-y-auto'>
+    <main className='flex min-h-0 w-full flex-1 flex-col gap-2'>
+      <div className='flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto'>
         <FillCard />
         <AlbumQueue />
         <Button
@@ -55,7 +55,7 @@ const Shuffle = () => {
         </Button>
       </div>
       <PlaybackMode />
-      <div className='flex gap-half'>
+      <div className='flex gap-2'>
         <LibraryDrawer />
         <Devices />
         <Button

@@ -66,8 +66,8 @@ const Library = () => {
   );
 
   return (
-    <div className='flex min-h-0 flex-1 flex-col gap-half'>
-      <div className='flex flex-col gap-half px-default'>
+    <div className='flex min-h-0 flex-1 flex-col gap-2'>
+      <div className='flex flex-col gap-2 px-4'>
         <Input
           type='search'
           value={query}
@@ -82,12 +82,12 @@ const Library = () => {
           aria-label='Filter by type'
         />
       </div>
-      <div className='min-h-0 flex-1 overflow-y-auto px-half'>
+      <div className='min-h-0 flex-1 overflow-y-auto px-2'>
         {status === 'pending' && (
-          <p className='p-half text-foreground-200'>Loading library...</p>
+          <p className='p-2 text-muted'>Loading library...</p>
         )}
         {status === 'error' && (
-          <p className='p-half text-foreground-200'>{error.message}</p>
+          <p className='p-2 text-muted'>{error.message}</p>
         )}
         {visibleAlbums && (
           <ul>
@@ -102,10 +102,10 @@ const Library = () => {
           </ul>
         )}
         {visibleAlbums?.length === 0 && !hasNextPage && (
-          <p className='p-half text-foreground-200'>No albums found.</p>
+          <p className='p-2 text-muted'>No albums found.</p>
         )}
         {hasNextPage && (
-          <p ref={ref} className='p-half text-sm text-foreground-200'>
+          <p ref={ref} className='p-2 text-sm text-muted'>
             {isSearching
               ? `Searching... ${albums?.length ?? 0} of ${totalAlbums} albums loaded`
               : 'Loading more...'}

@@ -78,8 +78,8 @@ const FillCard = () => {
   };
 
   return (
-    <section className='flex flex-col gap-default rounded-md bg-background-200 p-default'>
-      <div className='flex flex-wrap items-center justify-between gap-half'>
+    <section className='flex flex-col gap-4 rounded-md bg-surface p-4'>
+      <div className='flex flex-wrap items-center justify-between gap-2'>
         <h2 className='text-lg'>Fill up</h2>
         <SegmentedControl
           options={unitOptions}
@@ -88,7 +88,7 @@ const FillCard = () => {
           aria-label='Fill up by'
         />
       </div>
-      <div className='flex items-center justify-between gap-half'>
+      <div className='flex items-center justify-between gap-2'>
         <Button
           variant='ghost'
           onClick={() => changeValue(-1)}
@@ -116,18 +116,18 @@ const FillCard = () => {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(progress * 100)}
-          className='h-1.5 overflow-hidden rounded-full bg-button'
+          className='h-1.5 overflow-hidden rounded-full bg-elevated'
         >
           <div
-            className='h-full bg-foreground-100 transition-[width]'
+            className='h-full bg-foreground transition-[width]'
             style={{ width: `${progress * 100}%` }}
           />
         </div>
-        <span className='text-sm text-foreground-200'>
+        <span className='text-sm text-muted'>
           {config.current(totals)} of {config.format(values[unit])}
         </span>
       </div>
-      <div className='flex gap-half'>
+      <div className='flex gap-2'>
         <Button
           variant='secondary'
           onClick={() => fillMutation.mutate({ target, reroll: false })}

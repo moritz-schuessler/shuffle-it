@@ -1,31 +1,40 @@
+import ShuffleLogo from '@/assets/icons/shuffle-logo';
 import { SignInButton } from '@/components/auth/auth-buttons';
-import SpotifyIcon from '@/assets/icons/spotify-icon';
+import Footer from '@/components/footer';
 
 const SignIn = () => {
   return (
-    <>
-      <main className='flex flex-col justify-center gap-6 p-default sm:w-1/2 sm:max-w-xl sm:shrink-0'>
-        <div className='flex flex-col gap-2'>
-          <h2 className='text-3xl sm:text-4xl'>Shuffle your saved albums</h2>
-          <p className='text-foreground-200'>
-            Shuffle-it picks random albums from your Spotify library and plays
-            them as one queue.
-          </p>
+    <div className='flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 lg:flex-row'>
+      <main className='flex flex-col justify-between gap-16 px-4 py-6 sm:px-8 lg:min-h-0 lg:flex-1'>
+        <div className='flex items-center gap-2.5'>
+          <ShuffleLogo className='size-7' />
+          <span className='text-xl font-semibold tracking-tight'>
+            shuffle-it
+          </span>
         </div>
-        <SignInButton className='flex w-full max-w-xs items-center justify-center gap-2'>
-          <SpotifyIcon color='black' />
-          Sign in with Spotify
-        </SignInButton>
-        <p className='text-sm text-foreground-200'>
-          Requires Spotify Premium and an open Spotify app on one of your
-          devices.
-        </p>
+        <div className='flex max-w-[500px] flex-col gap-7'>
+          <h1 className='text-5xl leading-none font-semibold tracking-tighter sm:text-6xl'>
+            Shuffle whole albums.
+          </h1>
+          <p className='text-lg leading-relaxed text-muted'>
+            shuffle-it picks albums from your saved library until your queue
+            reaches a goal: ten tracks, two hours or three records.
+          </p>
+          <div className='flex flex-col items-start gap-3.5'>
+            <SignInButton />
+            <p className='text-sm leading-normal text-muted'>
+              Requires Spotify Premium and the Spotify app open on one of your
+              devices.
+            </p>
+          </div>
+        </div>
+        <Footer />
       </main>
       <div
         aria-hidden
-        className='min-h-32 flex-1 rounded-md bg-background-200'
+        className='min-h-64 flex-1 rounded-3xl bg-surface lg:min-h-0'
       />
-    </>
+    </div>
   );
 };
 

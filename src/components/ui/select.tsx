@@ -24,12 +24,12 @@ const Select = ({ items, placeholder, className, ...props }: Props) => (
   <SelectPrimitive.Root items={items} {...props}>
     <SelectPrimitive.Trigger
       className={classNames(
-        'flex items-center justify-between gap-2 rounded-md bg-button px-3 py-2 text-white outline-hidden hover:bg-hover-100 data-disabled:opacity-50',
+        'flex items-center justify-between gap-2 rounded-md bg-elevated px-3 py-2 text-white outline-hidden hover:bg-white/10 data-disabled:opacity-50',
         className,
       )}
     >
       <SelectPrimitive.Value
-        className='line-clamp-1 data-placeholder:text-foreground-200'
+        className='line-clamp-1 data-placeholder:text-muted'
         placeholder={placeholder}
       />
       <SelectPrimitive.Icon>
@@ -52,7 +52,7 @@ const Select = ({ items, placeholder, className, ...props }: Props) => (
               <SelectPrimitive.Item
                 key={item.value}
                 value={item.value}
-                className='relative flex w-full cursor-default items-center rounded-md py-1.5 pr-2 pl-8 text-sm outline-hidden select-none data-highlighted:bg-hover-100'
+                className='relative flex w-full cursor-default items-center rounded-md py-1.5 pr-2 pl-8 text-sm outline-hidden select-none data-highlighted:bg-white/10'
               >
                 <SelectPrimitive.ItemIndicator className='absolute left-0 inline-flex w-[25px] items-center justify-center'>
                   <CheckIcon />
