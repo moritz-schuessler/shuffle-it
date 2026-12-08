@@ -1,4 +1,5 @@
 import { Select as SelectPrimitive } from '@base-ui/react/select';
+import classNames from 'classnames';
 import {
   CheckIcon,
   ChevronDownIcon,
@@ -16,11 +17,17 @@ interface Props extends Omit<
 > {
   items: SelectItem[];
   placeholder?: string;
+  className?: string;
 }
 
-const Select = ({ items, placeholder, ...props }: Props) => (
+const Select = ({ items, placeholder, className, ...props }: Props) => (
   <SelectPrimitive.Root items={items} {...props}>
-    <SelectPrimitive.Trigger className='flex min-w-max items-center justify-between gap-2 rounded-md bg-button px-3 py-2 text-white outline-hidden hover:bg-hover-100 data-disabled:opacity-50'>
+    <SelectPrimitive.Trigger
+      className={classNames(
+        'flex items-center justify-between gap-2 rounded-md bg-button px-3 py-2 text-white outline-hidden hover:bg-hover-100 data-disabled:opacity-50',
+        className,
+      )}
+    >
       <SelectPrimitive.Value
         className='line-clamp-1 data-placeholder:text-foreground-200'
         placeholder={placeholder}

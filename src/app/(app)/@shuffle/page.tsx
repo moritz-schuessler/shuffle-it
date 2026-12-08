@@ -9,6 +9,7 @@ import { useQueue } from '@/hooks/use-queue';
 import usePlayback from '@/hooks/use-playback';
 import AlbumQueue from '@/app/(app)/@shuffle/album-queue';
 import Devices from '@/app/(app)/@shuffle/devices';
+import LibraryDrawer from '@/components/library/library-drawer';
 
 const Shuffle = () => {
   const { mutate: addRandomAlbum } = useAddRandomAlbum();
@@ -32,26 +33,34 @@ const Shuffle = () => {
   }, [entries.length, addRandomAlbum]);
 
   return (
-    <main className='flex h-full w-full flex-col justify-between gap-half overflow-scroll'>
-      <div className='flex h-full w-full flex-col gap-half overflow-scroll'>
+    <main className='flex min-h-0 w-full flex-1 flex-col gap-half'>
+      <div className='flex min-h-0 flex-1 flex-col gap-half overflow-y-auto'>
         <AlbumQueue />
         <Button
           variant='dashed'
           onClick={() => addRandomAlbum()}
+          aria-label='Add random album'
           className='flex justify-center'
         >
           <PlusIcon />
         </Button>
       </div>
-      <form
-        action={playbackMutation.playQueue}
-        className='flex justify-between gap-half'
-      >
-        <Button type='submit' className='flex w-full justify-center'>
-          Play Queue
-        </Button>
-        <Devices />
-      </form>
+      <div className='flex gap-half'>
+        <LibraryDrawer />
+        <form
+          action={playbackMutation.playQueue}
+          className='flex min-w-0 flex-1 gap-half'
+        >
+          <Devices />
+          <Button
+            type='submit'
+            variant='secondary'
+            className='flex shrink-0 justify-center px-4'
+          >
+            Play
+          </Button>
+        </form>
+      </div>
     </main>
   );
 };

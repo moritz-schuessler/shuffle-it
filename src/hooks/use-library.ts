@@ -7,7 +7,7 @@ const useLibrary = () => {
     queryKey: ['albums'],
     queryFn: ({ pageParam }) =>
       queryFunction(pageParam.offset, pageParam.limit),
-    initialPageParam: { offset: 0, limit: 20 },
+    initialPageParam: { offset: 0, limit: 50 },
     getNextPageParam: (lastPage) => {
       if (lastPage.next) {
         return {

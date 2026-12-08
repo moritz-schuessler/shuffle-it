@@ -15,6 +15,7 @@ const Devices = () => {
   return (
     <Select
       placeholder='Choose a Device...'
+      className='min-w-0 flex-1'
       items={devices.map((device) => ({
         value: device.id,
         label: device.name,
