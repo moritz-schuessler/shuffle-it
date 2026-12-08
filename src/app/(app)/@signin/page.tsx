@@ -1,27 +1,30 @@
 import { SignInButton } from '@/components/auth/auth-buttons';
 import SpotifyIcon from '@/assets/icons/spotify-icon';
-import Description from '@/app/(app)/@signin/description';
 
-const SignIn = async () => {
+const SignIn = () => {
   return (
     <>
-      <aside className='flex h-full w-full flex-col justify-end gap-2'>
-        <Description />
-      </aside>
-      <main className='h-full w-full overflow-scroll'>
-        <div className='flex h-full flex-col items-center justify-center gap-6 rounded-md bg-background-200'>
-          <div className='flex flex-col items-center justify-center gap-2'>
-            <h2 className='text-xl'>Sign in with Spotify</h2>
-            <p className='text-center text-foreground-200'>
-              To use this app, sign in with your Spotify account{' '}
-            </p>
-          </div>
-          <SignInButton className='flex w-1/2 max-w-lg items-center justify-center gap-2'>
-            <SpotifyIcon color='black' />
-            Spotify
-          </SignInButton>
+      <main className='flex flex-col justify-center gap-6 p-default sm:w-1/2 sm:max-w-xl sm:shrink-0'>
+        <div className='flex flex-col gap-2'>
+          <h2 className='text-3xl sm:text-4xl'>Shuffle your saved albums</h2>
+          <p className='text-foreground-200'>
+            Shuffle-it picks random albums from your Spotify library and plays
+            them as one queue.
+          </p>
         </div>
+        <SignInButton className='flex w-full max-w-xs items-center justify-center gap-2'>
+          <SpotifyIcon color='black' />
+          Sign in with Spotify
+        </SignInButton>
+        <p className='text-sm text-foreground-200'>
+          Requires Spotify Premium and an open Spotify app on one of your
+          devices.
+        </p>
       </main>
+      <div
+        aria-hidden
+        className='min-h-32 flex-1 rounded-md bg-background-200'
+      />
     </>
   );
 };

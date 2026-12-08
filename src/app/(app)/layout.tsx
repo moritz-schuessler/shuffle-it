@@ -15,7 +15,7 @@ const AppLayout = async ({ children, shuffle, library, signin }: Props) => {
 
   if (!session) {
     return (
-      <div className='flex h-full justify-between gap-default overflow-hidden'>
+      <div className='flex h-full flex-col gap-default overflow-hidden sm:flex-row'>
         {signin}
       </div>
     );
