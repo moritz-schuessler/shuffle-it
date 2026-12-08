@@ -11,6 +11,7 @@ import {
   groupIntoBlocks,
   mergePlaylistIntoQueue,
   moveBlock,
+  moveBlockTo,
   QueueEntry,
   QueueSource,
   shuffleBlocks,
@@ -96,6 +97,10 @@ const useQueueActions = () => {
     moveBlock: (groupKey: string, offset: -1 | 1) =>
       updateQueue(queryClient, (entries) =>
         moveBlock(entries, groupKey, offset),
+      ),
+    moveBlockTo: (groupKey: string, targetKey: string) =>
+      updateQueue(queryClient, (entries) =>
+        moveBlockTo(entries, groupKey, targetKey),
       ),
     shuffle: () => updateQueue(queryClient, shuffleBlocks),
     clear: () => updateQueue(queryClient, () => []),

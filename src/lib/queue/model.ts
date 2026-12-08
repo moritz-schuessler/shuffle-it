@@ -193,6 +193,28 @@ export const moveBlock = (
   return reordered.flatMap((block) => block.entries);
 };
 
+// Drag and drop: moves a block to the position of another block. Like
+// moveBlock, a block cannot cross the playlist boundary.
+export const moveBlockTo = (
+  entries: QueueEntry[],
+  groupKey: string,
+  targetKey: string,
+) => {
+  const blocks = groupIntoBlocks(entries);
+  const from = blocks.findIndex((block) => block.key === groupKey);
+  const to = blocks.findIndex((block) => block.key === targetKey);
+
+  if (from === -1 || to === -1 || blocks[from].synced !== blocks[to].synced) {
+    return entries;
+  }
+
+  const reordered = [...blocks];
+  const [moved] = reordered.splice(from, 1);
+  reordered.splice(to, 0, moved);
+
+  return reordered.flatMap((block) => block.entries);
+};
+
 const shuffle = <Item>(items: Item[]) => {
   const shuffled = [...items];
 
