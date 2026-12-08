@@ -1,25 +1,18 @@
 import Image from 'next/image';
 
 import Button from '@/components/ui/button';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueueActions } from '@/hooks/use-queue';
 
 interface Props {
   album: Album;
 }
 
 const Album = ({ album }: Props) => {
-  const queryClient = useQueryClient();
-
-  const handleClick = () => {
-    queryClient.setQueryData(['queue'], (oldData: Album[]) => [
-      ...oldData,
-      album,
-    ]);
-  };
+  const { addAlbum } = useQueueActions();
 
   return (
     <Button
-      onClick={handleClick}
+      onClick={() => addAlbum(album)}
       variant='ghost'
       className='group flex gap-half overflow-hidden p-half sm:flex-col'
     >

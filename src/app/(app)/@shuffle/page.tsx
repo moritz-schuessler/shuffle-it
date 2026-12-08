@@ -3,17 +3,20 @@
 import Button from '@/components/ui/button';
 import { PlusIcon } from '@radix-ui/react-icons';
 
-import useQueue from '@/hooks/use-queue';
+import useAddRandomAlbum from '@/hooks/use-add-random-album';
 import usePlayback from '@/hooks/use-playback';
 import AlbumQueue from '@/app/(app)/@shuffle/album-queue';
 import Devices from '@/app/(app)/@shuffle/devices';
 
 const Shuffle = () => {
-  const queueMutation = useQueue();
+  const randomAlbumMutation = useAddRandomAlbum();
   const playbackMutation = usePlayback();
 
-  if (queueMutation.data === undefined && !queueMutation.isPending) {
-    queueMutation.mutate();
+  if (
+    randomAlbumMutation.data === undefined &&
+    !randomAlbumMutation.isPending
+  ) {
+    randomAlbumMutation.mutate();
   }
 
   return (
@@ -22,7 +25,7 @@ const Shuffle = () => {
         <AlbumQueue />
         <Button
           variant='dashed'
-          onClick={() => queueMutation.mutate()}
+          onClick={() => randomAlbumMutation.mutate()}
           className='flex justify-center'
         >
           <PlusIcon />

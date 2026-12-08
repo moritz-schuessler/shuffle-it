@@ -1,46 +1,51 @@
+import { QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
+
 import {
-  QueryClient,
-  useMutation,
-  useQueryClient,
-} from '@tanstack/react-query';
+  createAlbumEntries,
+  getQueueTotals,
+  groupIntoBlocks,
+  QueueEntry,
+} from '@/lib/queue/model';
 
-import { getAlbums } from '@/lib/spotify-api';
-import { getSpotifyAccessToken } from '@/lib/auth/auth-client';
+const queueQueryKey = ['queue'];
 
+// The queue lives only in the query cache and never fetches.
 const useQueue = () => {
+  const { data: entries } = useQuery<QueueEntry[]>({
+    queryKey: queueQueryKey,
+    initialData: [],
+    enabled: false,
+  });
+
+  const blocks = groupIntoBlocks(entries);
+
+  return { entries, blocks, totals: getQueueTotals(blocks) };
+};
+
+const updateQueue = (
+  queryClient: QueryClient,
+  update: (entries: QueueEntry[]) => QueueEntry[],
+) => {
+  queryClient.setQueryData<QueueEntry[]>(queueQueryKey, (entries = []) =>
+    update(entries),
+  );
+};
+
+const useQueueActions = () => {
   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationKey: ['queue'],
-    mutationFn: () => queryFunction(queryClient),
-    onSuccess: (data) => {
-      queryClient.setQueryData(['queue'], (oldData: Album[]) => {
-        if (!oldData) {
-          return [data];
-        }
-
-        return [...oldData, data];
-      });
-    },
-  });
+  return {
+    addAlbum: (album: Album) =>
+      updateQueue(queryClient, (entries) => [
+        ...entries,
+        ...createAlbumEntries(album),
+      ]),
+    removeBlock: (groupKey: string) =>
+      updateQueue(queryClient, (entries) =>
+        entries.filter((entry) => entry.groupKey !== groupKey),
+      ),
+    clear: () => updateQueue(queryClient, () => []),
+  };
 };
 
-const queryFunction = async (queryClient: QueryClient) => {
-  const accessToken = await getSpotifyAccessToken();
-
-  const totalSavedAlbums = await queryClient.ensureQueryData({
-    queryKey: ['total-saved-albums', accessToken],
-    queryFn: async () => (await getAlbums(accessToken, 1, 1)).total,
-  });
-
-  const offset = Math.floor(Math.random() * totalSavedAlbums);
-
-  const response = await getAlbums(accessToken, offset, 1);
-
-  if (totalSavedAlbums !== response.total) {
-    queryClient.setQueryData(['total-saved-albums'], () => response.total);
-  }
-
-  return response.items[0].album;
-};
-export default useQueue;
+export { useQueue, useQueueActions };
