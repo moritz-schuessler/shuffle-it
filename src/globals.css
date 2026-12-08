@@ -54,18 +54,6 @@
 
   --radius: var(--border-radius-100);
   --radius-md: var(--border-radius-200);
-
-  --animate-marquee: marquee 1s linear infinite;
-
-  @keyframes marquee {
-    from {
-      transform: translate(0%);
-    }
-
-    to {
-      transform: translate(100%);
-    }
-  }
 }
 
 button {
