@@ -4,11 +4,12 @@ import { useEffect, useRef } from 'react';
 import Button from '@/components/ui/button';
 import { PlusIcon } from '@radix-ui/react-icons';
 
-import useAddRandomAlbum from '@/hooks/use-add-random-album';
+import { useAddRandomAlbum } from '@/hooks/use-random-albums';
 import { useQueue } from '@/hooks/use-queue';
 import usePlayback from '@/hooks/use-playback';
 import AlbumQueue from '@/app/(app)/@shuffle/album-queue';
 import Devices from '@/app/(app)/@shuffle/devices';
+import FillCard from '@/app/(app)/@shuffle/fill-card';
 import LibraryDrawer from '@/components/library/library-drawer';
 
 const Shuffle = () => {
@@ -35,6 +36,7 @@ const Shuffle = () => {
   return (
     <main className='flex min-h-0 w-full flex-1 flex-col gap-half'>
       <div className='flex min-h-0 flex-1 flex-col gap-half overflow-y-auto'>
+        <FillCard />
         <AlbumQueue />
         <Button
           variant='dashed'

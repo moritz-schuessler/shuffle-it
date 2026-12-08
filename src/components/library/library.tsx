@@ -2,10 +2,9 @@
 
 import { useDeferredValue, useEffect, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
-import { Toggle } from '@base-ui/react/toggle';
-import { ToggleGroup } from '@base-ui/react/toggle-group';
 
 import Input from '@/components/ui/input';
+import SegmentedControl from '@/components/ui/segmented-control';
 import LibraryAlbum from '@/components/library/library-album';
 import useLibrary from '@/hooks/use-library';
 import { useQueue } from '@/hooks/use-queue';
@@ -75,28 +74,12 @@ const Library = () => {
           placeholder='Search albums or artists'
           aria-label='Search library'
         />
-        <ToggleGroup
-          value={[typeFilter]}
-          onValueChange={(values) => {
-            const [next] = values as TypeFilter[];
-
-            if (next) {
-              setTypeFilter(next);
-            }
-          }}
+        <SegmentedControl
+          options={typeFilters}
+          value={typeFilter}
+          onValueChange={setTypeFilter}
           aria-label='Filter by type'
-          className='flex gap-half'
-        >
-          {typeFilters.map((filter) => (
-            <Toggle
-              key={filter.value}
-              value={filter.value}
-              className='rounded-md bg-button px-3 py-1 text-sm hover:bg-hover-100 data-pressed:bg-button-secondary data-pressed:text-black'
-            >
-              {filter.label}
-            </Toggle>
-          ))}
-        </ToggleGroup>
+        />
       </div>
       <div className='min-h-0 flex-1 overflow-y-auto px-half'>
         {status === 'pending' && (

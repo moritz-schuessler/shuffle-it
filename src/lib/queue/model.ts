@@ -1,3 +1,6 @@
+// Random albums came from fill up or the random button; re-roll replaces them.
+export type QueueSource = 'manual' | 'random';
+
 export interface QueueAlbum {
   id: string;
   name: string;
@@ -12,11 +15,13 @@ export interface QueueEntry {
   uri: string;
   durationMs: number;
   album: QueueAlbum;
+  source: QueueSource;
 }
 
 export interface QueueBlock {
   key: string;
   album: QueueAlbum;
+  source: QueueSource;
   entries: QueueEntry[];
   durationMs: number;
 }
@@ -37,7 +42,18 @@ const toQueueAlbum = (album: Album): QueueAlbum => ({
   totalTracks: album.total_tracks,
 });
 
-export const createAlbumEntries = (album: Album): QueueEntry[] => {
+export type FillUnit = 'albums' | 'tracks' | 'time';
+
+export interface FillTarget {
+  unit: FillUnit;
+  // Minutes for time, otherwise a count.
+  value: number;
+}
+
+export const createAlbumEntries = (
+  album: Album,
+  source: QueueSource,
+): QueueEntry[] => {
   const groupKey = createKey();
   const queueAlbum = toQueueAlbum(album);
 
@@ -47,6 +63,7 @@ export const createAlbumEntries = (album: Album): QueueEntry[] => {
     uri: track.uri,
     durationMs: track.duration_ms,
     album: queueAlbum,
+    source,
   }));
 };
 
@@ -67,6 +84,7 @@ export const groupIntoBlocks = (entries: QueueEntry[]): QueueBlock[] => {
     blocks.push({
       key: entry.groupKey,
       album: entry.album,
+      source: entry.source,
       entries: [entry],
       durationMs: entry.durationMs,
     });
@@ -80,3 +98,50 @@ export const getQueueTotals = (blocks: QueueBlock[]): QueueTotals => ({
   trackCount: blocks.reduce((sum, block) => sum + block.entries.length, 0),
   durationMs: blocks.reduce((sum, block) => sum + block.durationMs, 0),
 });
+
+const getFillCurrent = (totals: QueueTotals, unit: FillUnit) => {
+  switch (unit) {
+    case 'albums':
+      return totals.albumCount;
+    case 'tracks':
+      return totals.trackCount;
+    case 'time':
+      return totals.durationMs / 60_000;
+  }
+};
+
+export const getFillProgress = (totals: QueueTotals, target: FillTarget) =>
+  Math.min(getFillCurrent(totals, target.unit) / target.value, 1);
+
+export const isFillTargetReached = (totals: QueueTotals, target: FillTarget) =>
+  getFillProgress(totals, target) >= 1;
+
+export const moveBlock = (
+  entries: QueueEntry[],
+  groupKey: string,
+  offset: -1 | 1,
+) => {
+  const blocks = groupIntoBlocks(entries);
+  const from = blocks.findIndex((block) => block.key === groupKey);
+  const to = from + offset;
+
+  if (from === -1 || to < 0 || to >= blocks.length) {
+    return entries;
+  }
+
+  const reordered = [...blocks];
+  [reordered[from], reordered[to]] = [reordered[to], reordered[from]];
+
+  return reordered.flatMap((block) => block.entries);
+};
+
+export const shuffleBlocks = (entries: QueueEntry[]) => {
+  const blocks = groupIntoBlocks(entries);
+
+  for (let i = blocks.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [blocks[i], blocks[j]] = [blocks[j], blocks[i]];
+  }
+
+  return blocks.flatMap((block) => block.entries);
+};

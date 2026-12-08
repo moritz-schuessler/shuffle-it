@@ -9,7 +9,10 @@ import {
   createAlbumEntries,
   getQueueTotals,
   groupIntoBlocks,
+  moveBlock,
   QueueEntry,
+  QueueSource,
+  shuffleBlocks,
 } from '@/lib/queue/model';
 
 // Client-only state: written through setQueryData, never fetched. A refetch
@@ -31,6 +34,9 @@ const useQueue = () => {
   return { entries, blocks, totals: getQueueTotals(blocks) };
 };
 
+const getQueueEntries = (queryClient: QueryClient) =>
+  queryClient.getQueryData(queueQueryOptions.queryKey) ?? [];
+
 const updateQueue = (
   queryClient: QueryClient,
   update: (entries: QueueEntry[]) => QueueEntry[],
@@ -40,21 +46,43 @@ const updateQueue = (
   );
 };
 
+const appendAlbum = (
+  queryClient: QueryClient,
+  album: Album,
+  source: QueueSource,
+) =>
+  updateQueue(queryClient, (entries) => [
+    ...entries,
+    ...createAlbumEntries(album, source),
+  ]);
+
+const removeRandomAlbums = (queryClient: QueryClient) =>
+  updateQueue(queryClient, (entries) =>
+    entries.filter((entry) => entry.source !== 'random'),
+  );
+
 const useQueueActions = () => {
   const queryClient = useQueryClient();
 
   return {
-    addAlbum: (album: Album) =>
-      updateQueue(queryClient, (entries) => [
-        ...entries,
-        ...createAlbumEntries(album),
-      ]),
+    addAlbum: (album: Album) => appendAlbum(queryClient, album, 'manual'),
     removeBlock: (groupKey: string) =>
       updateQueue(queryClient, (entries) =>
         entries.filter((entry) => entry.groupKey !== groupKey),
       ),
+    moveBlock: (groupKey: string, offset: -1 | 1) =>
+      updateQueue(queryClient, (entries) =>
+        moveBlock(entries, groupKey, offset),
+      ),
+    shuffle: () => updateQueue(queryClient, shuffleBlocks),
     clear: () => updateQueue(queryClient, () => []),
   };
 };
 
-export { useQueue, useQueueActions };
+export {
+  appendAlbum,
+  getQueueEntries,
+  removeRandomAlbums,
+  useQueue,
+  useQueueActions,
+};

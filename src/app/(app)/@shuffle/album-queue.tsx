@@ -1,6 +1,13 @@
+import { useState } from 'react';
 import Image from 'next/image';
+import { Toggle } from '@base-ui/react/toggle';
 import Button from '@/components/ui/button';
-import { Cross1Icon } from '@radix-ui/react-icons';
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  Cross1Icon,
+  ShuffleIcon,
+} from '@radix-ui/react-icons';
 
 import { useQueue, useQueueActions } from '@/hooks/use-queue';
 import { formatCount, formatDuration } from '@/lib/format';
@@ -18,16 +25,39 @@ const formatTrackCount = (block: QueueBlock) => {
 
 const AlbumQueue = () => {
   const { blocks, totals } = useQueue();
-  const { removeBlock } = useQueueActions();
+  const { removeBlock, moveBlock, shuffle } = useQueueActions();
+  const [isReordering, setIsReordering] = useState(false);
 
   return (
     <>
-      <div className='px-half text-foreground-200'>
-        {formatCount(totals.albumCount, 'album')} ·{' '}
-        {formatCount(totals.trackCount, 'track')} ·{' '}
-        {formatDuration(totals.durationMs)}
+      <div className='flex items-center justify-between gap-half px-half'>
+        <span className='text-foreground-200'>
+          {formatCount(totals.albumCount, 'album')} ·{' '}
+          {formatCount(totals.trackCount, 'track')} ·{' '}
+          {formatDuration(totals.durationMs)}
+        </span>
+        <div className='flex shrink-0 gap-half'>
+          {isReordering && (
+            <Button
+              variant='ghost'
+              onClick={shuffle}
+              disabled={blocks.length < 2}
+              className='flex items-center gap-1 text-sm'
+            >
+              <ShuffleIcon aria-hidden />
+              Shuffle order
+            </Button>
+          )}
+          <Toggle
+            pressed={isReordering}
+            onPressedChange={setIsReordering}
+            className='rounded-md px-2 py-1 text-sm hover:bg-hover-100 data-pressed:bg-button-secondary data-pressed:text-black'
+          >
+            {isReordering ? 'Done' : 'Reorder'}
+          </Toggle>
+        </div>
       </div>
-      {blocks.map((block) => (
+      {blocks.map((block, index) => (
         <div
           key={block.key}
           className='flex items-center justify-between rounded-md bg-background-200 p-half'
@@ -50,16 +80,46 @@ const AlbumQueue = () => {
               <span className='truncate text-foreground-200'>
                 {block.album.artists.join(', ')}
               </span>
-              <span className='truncate text-sm text-foreground-200'>
+              <span className='flex items-center gap-1 truncate text-sm text-foreground-200'>
+                {block.source === 'random' && (
+                  <span className='rounded border border-border px-1 text-xs'>
+                    Random
+                  </span>
+                )}
                 {formatTrackCount(block)} · {formatDuration(block.durationMs)}
               </span>
             </div>
           </div>
-          <div className='shrink-0'>
-            <Button variant='ghost' onClick={() => removeBlock(block.key)}>
-              <Cross1Icon aria-label='Remove Album from Queue' />
-            </Button>
-          </div>
+          {isReordering ? (
+            <div className='flex shrink-0 flex-col'>
+              <Button
+                variant='ghost'
+                onClick={() => moveBlock(block.key, -1)}
+                disabled={index === 0}
+                aria-label={`Move ${block.album.name} up`}
+              >
+                <ArrowUpIcon />
+              </Button>
+              <Button
+                variant='ghost'
+                onClick={() => moveBlock(block.key, 1)}
+                disabled={index === blocks.length - 1}
+                aria-label={`Move ${block.album.name} down`}
+              >
+                <ArrowDownIcon />
+              </Button>
+            </div>
+          ) : (
+            <div className='shrink-0'>
+              <Button
+                variant='ghost'
+                onClick={() => removeBlock(block.key)}
+                aria-label={`Remove ${block.album.name} from queue`}
+              >
+                <Cross1Icon />
+              </Button>
+            </div>
+          )}
         </div>
       ))}
     </>
