@@ -2,7 +2,7 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 
-import { Select, SelectItem } from '@/components/ui/select';
+import Select from '@/components/ui/select';
 import useDevices from '@/hooks/use-devices';
 import useSelectedDevice from '@/hooks/use-selected-device';
 
@@ -15,20 +15,19 @@ const Devices = () => {
   return (
     <Select
       placeholder='Choose a Device...'
-      {...(selectedDevice ? { value: selectedDevice } : null)}
+      className='min-w-0 flex-1'
+      items={devices.map((device) => ({
+        value: device.id,
+        label: device.name,
+      }))}
+      value={selectedDevice ?? null}
       onValueChange={(newActive) => {
         queryClient.setQueryData(['selected-device'], () => newActive);
       }}
       name='selected-device'
       required
       disabled={isFetching}
-    >
-      {devices!.map((device) => (
-        <SelectItem key={device.id} value={device.id}>
-          {device.name}
-        </SelectItem>
-      ))}
-    </Select>
+    />
   );
 };
 

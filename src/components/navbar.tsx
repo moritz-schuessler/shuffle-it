@@ -1,6 +1,6 @@
 import { SignOutButton } from '@/components/auth/auth-buttons';
 import getSession from '@/lib/auth/session';
-import Button from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import Link from 'next/link';
 
 const Navbar = async () => {
@@ -8,11 +8,9 @@ const Navbar = async () => {
 
   return (
     <nav className='flex items-center justify-between'>
-      <Button variant='ghost' asChild>
-        <Link href={'/'}>
-          <h1>Shuffle-it</h1>
-        </Link>
-      </Button>
+      <Link href={'/'} className={buttonVariants({ variant: 'ghost' })}>
+        <h1>Shuffle-it</h1>
+      </Link>
       {session && <SignOutButton>Sign out</SignOutButton>}
     </nav>
   );

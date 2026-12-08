@@ -5,7 +5,8 @@ interface AlbumResponse {
   offset: number;
   previous: string;
   total: number;
-  items: AlbumContainer[];
+  // Spotify returns null for saved albums that are no longer available.
+  items: (AlbumContainer | null)[];
 }
 
 interface AlbumContainer {

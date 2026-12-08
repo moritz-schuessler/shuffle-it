@@ -1,46 +1,88 @@
 import {
   QueryClient,
-  useMutation,
+  queryOptions,
+  useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
 
-import { getAlbums } from '@/lib/spotify-api';
-import { getSpotifyAccessToken } from '@/lib/auth/auth-client';
+import {
+  createAlbumEntries,
+  getQueueTotals,
+  groupIntoBlocks,
+  moveBlock,
+  QueueEntry,
+  QueueSource,
+  shuffleBlocks,
+} from '@/lib/queue/model';
+
+// Client-only state: written through setQueryData, never fetched. A refetch
+// (e.g. a global invalidate) only returns what is already cached.
+const queueQueryOptions = queryOptions({
+  queryKey: ['queue'],
+  queryFn: ({ client, queryKey }): QueueEntry[] =>
+    client.getQueryData(queryKey) ?? [],
+  initialData: (): QueueEntry[] => [],
+  staleTime: Infinity,
+  gcTime: Infinity,
+});
 
 const useQueue = () => {
+  const { data: entries } = useQuery(queueQueryOptions);
+
+  const blocks = groupIntoBlocks(entries);
+
+  return { entries, blocks, totals: getQueueTotals(blocks) };
+};
+
+const getQueueEntries = (queryClient: QueryClient) =>
+  queryClient.getQueryData(queueQueryOptions.queryKey) ?? [];
+
+const updateQueue = (
+  queryClient: QueryClient,
+  update: (entries: QueueEntry[]) => QueueEntry[],
+) => {
+  queryClient.setQueryData(queueQueryOptions.queryKey, (entries = []) =>
+    update(entries),
+  );
+};
+
+const appendAlbum = (
+  queryClient: QueryClient,
+  album: Album,
+  source: QueueSource,
+) =>
+  updateQueue(queryClient, (entries) => [
+    ...entries,
+    ...createAlbumEntries(album, source),
+  ]);
+
+const removeRandomAlbums = (queryClient: QueryClient) =>
+  updateQueue(queryClient, (entries) =>
+    entries.filter((entry) => entry.source !== 'random'),
+  );
+
+const useQueueActions = () => {
   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationKey: ['queue'],
-    mutationFn: () => queryFunction(queryClient),
-    onSuccess: (data) => {
-      queryClient.setQueryData(['queue'], (oldData: Album[]) => {
-        if (!oldData) {
-          return [data];
-        }
-
-        return [...oldData, data];
-      });
-    },
-  });
+  return {
+    addAlbum: (album: Album) => appendAlbum(queryClient, album, 'manual'),
+    removeBlock: (groupKey: string) =>
+      updateQueue(queryClient, (entries) =>
+        entries.filter((entry) => entry.groupKey !== groupKey),
+      ),
+    moveBlock: (groupKey: string, offset: -1 | 1) =>
+      updateQueue(queryClient, (entries) =>
+        moveBlock(entries, groupKey, offset),
+      ),
+    shuffle: () => updateQueue(queryClient, shuffleBlocks),
+    clear: () => updateQueue(queryClient, () => []),
+  };
 };
 
-const queryFunction = async (queryClient: QueryClient) => {
-  const accessToken = await getSpotifyAccessToken();
-
-  const totalSavedAlbums = await queryClient.ensureQueryData({
-    queryKey: ['total-saved-albums', accessToken],
-    queryFn: async () => (await getAlbums(accessToken, 1, 1)).total,
-  });
-
-  const offset = Math.floor(Math.random() * totalSavedAlbums);
-
-  const response = await getAlbums(accessToken, offset, 1);
-
-  if (totalSavedAlbums !== response.total) {
-    queryClient.setQueryData(['total-saved-albums'], () => response.total);
-  }
-
-  return response.items[0].album;
+export {
+  appendAlbum,
+  getQueueEntries,
+  removeRandomAlbums,
+  useQueue,
+  useQueueActions,
 };
-export default useQueue;

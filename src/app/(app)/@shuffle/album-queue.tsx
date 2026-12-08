@@ -1,61 +1,127 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import Image from 'next/image';
+import { Toggle } from '@base-ui/react/toggle';
 import Button from '@/components/ui/button';
-import { Cross1Icon } from '@radix-ui/react-icons';
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  Cross1Icon,
+  ShuffleIcon,
+} from '@radix-ui/react-icons';
+
+import { useQueue, useQueueActions } from '@/hooks/use-queue';
+import { formatCount, formatDuration } from '@/lib/format';
+import { QueueBlock } from '@/lib/queue/model';
+
+const formatTrackCount = (block: QueueBlock) => {
+  const queued = block.entries.length;
+
+  if (queued < block.album.totalTracks) {
+    return `${queued} of ${formatCount(block.album.totalTracks, 'track')}`;
+  }
+
+  return formatCount(queued, 'track');
+};
 
 const AlbumQueue = () => {
-  const queryClient = useQueryClient();
-
-  const { data } = useQuery<Album[]>({
-    queryKey: ['queue'],
-    initialData: [],
-  });
+  const { blocks, totals } = useQueue();
+  const { removeBlock, moveBlock, shuffle } = useQueueActions();
+  const [isReordering, setIsReordering] = useState(false);
 
   return (
     <>
-      {data &&
-        data.map((album, index) => {
-          if (album === undefined) {
-            return null;
-          }
-          return (
-            <div
-              key={index + album.id}
-              className='flex items-center justify-between rounded-md bg-background-200 p-half'
+      <div className='flex items-center justify-between gap-half px-half'>
+        <span className='text-foreground-200'>
+          {formatCount(totals.albumCount, 'album')} ·{' '}
+          {formatCount(totals.trackCount, 'track')} ·{' '}
+          {formatDuration(totals.durationMs)}
+        </span>
+        <div className='flex shrink-0 gap-half'>
+          {isReordering && (
+            <Button
+              variant='ghost'
+              onClick={shuffle}
+              disabled={blocks.length < 2}
+              className='flex items-center gap-1 text-sm'
             >
-              <div className='flex gap-2 overflow-hidden'>
-                <div className='flex aspect-square w-12 shrink-0 grow-0'>
-                  <Image
-                    src={album.images[0].url}
-                    alt={`Album Cover of ${album.name}`}
-                    width={300}
-                    height={300}
-                    unoptimized
-                    className='aspect-square grow rounded'
-                  />
-                </div>
-                <div className='flex flex-col overflow-hidden'>
-                  <span className='truncate'>{album.name}</span>
-                  <span className='truncate text-foreground-200'>
-                    {album.artists.map((artist) => artist.name).join(', ')}
-                  </span>
-                </div>
-              </div>
-              <div className='shrink-0'>
-                <Button
-                  variant='ghost'
-                  onClick={() => {
-                    queryClient.setQueryData(['queue'], (oldData: Album[]) => [
-                      ...oldData.filter((value, i) => i !== index),
-                    ]);
-                  }}
-                >
-                  <Cross1Icon aria-label='Remove Album from Queue' />
-                </Button>
-              </div>
+              <ShuffleIcon aria-hidden />
+              Shuffle order
+            </Button>
+          )}
+          <Toggle
+            pressed={isReordering}
+            onPressedChange={setIsReordering}
+            className='rounded-md px-2 py-1 text-sm hover:bg-hover-100 data-pressed:bg-button-secondary data-pressed:text-black'
+          >
+            {isReordering ? 'Done' : 'Reorder'}
+          </Toggle>
+        </div>
+      </div>
+      {blocks.map((block, index) => (
+        <div
+          key={block.key}
+          className='flex items-center justify-between rounded-md bg-background-200 p-half'
+        >
+          <div className='flex items-center gap-2 overflow-hidden'>
+            <div className='size-17 shrink-0'>
+              {block.album.imageUrl && (
+                <Image
+                  src={block.album.imageUrl}
+                  alt={`Album Cover of ${block.album.name}`}
+                  width={300}
+                  height={300}
+                  unoptimized
+                  className='size-full rounded object-cover'
+                />
+              )}
             </div>
-          );
-        })}
+            <div className='flex flex-col overflow-hidden'>
+              <span className='truncate'>{block.album.name}</span>
+              <span className='truncate text-foreground-200'>
+                {block.album.artists.join(', ')}
+              </span>
+              <span className='flex items-center gap-1 truncate text-sm text-foreground-200'>
+                {block.source === 'random' && (
+                  <span className='rounded border border-border px-1 text-xs'>
+                    Random
+                  </span>
+                )}
+                {formatTrackCount(block)} · {formatDuration(block.durationMs)}
+              </span>
+            </div>
+          </div>
+          {isReordering ? (
+            <div className='flex shrink-0 flex-col'>
+              <Button
+                variant='ghost'
+                onClick={() => moveBlock(block.key, -1)}
+                disabled={index === 0}
+                aria-label={`Move ${block.album.name} up`}
+              >
+                <ArrowUpIcon />
+              </Button>
+              <Button
+                variant='ghost'
+                onClick={() => moveBlock(block.key, 1)}
+                disabled={index === blocks.length - 1}
+                aria-label={`Move ${block.album.name} down`}
+              >
+                <ArrowDownIcon />
+              </Button>
+            </div>
+          ) : (
+            <div className='shrink-0'>
+              <Button
+                variant='ghost'
+                onClick={() => removeBlock(block.key)}
+                aria-label={`Remove ${block.album.name} from queue`}
+              >
+                <Cross1Icon />
+              </Button>
+            </div>
+          )}
+        </div>
+      ))}
     </>
   );
 };
