@@ -32,8 +32,8 @@ const AlbumQueue = () => {
           key={block.key}
           className='flex items-center justify-between rounded-md bg-background-200 p-half'
         >
-          <div className='flex gap-2 overflow-hidden'>
-            <div className='flex aspect-square w-12 shrink-0 grow-0'>
+          <div className='flex items-center gap-2 overflow-hidden'>
+            <div className='size-17 shrink-0'>
               {block.album.imageUrl && (
                 <Image
                   src={block.album.imageUrl}
@@ -41,7 +41,7 @@ const AlbumQueue = () => {
                   width={300}
                   height={300}
                   unoptimized
-                  className='aspect-square grow rounded'
+                  className='size-full rounded object-cover'
                 />
               )}
             </div>
