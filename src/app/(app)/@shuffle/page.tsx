@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import Button from '@/components/ui/button';
-import { PlusIcon } from '@radix-ui/react-icons';
+import { PlusIcon, TrackNextIcon } from '@radix-ui/react-icons';
 
 import { useAddRandomAlbum } from '@/hooks/use-random-albums';
 import { useQueue } from '@/hooks/use-queue';
@@ -15,7 +15,7 @@ import LibraryDrawer from '@/components/library/library-drawer';
 
 const Shuffle = () => {
   const { mutate: addRandomAlbum } = useAddRandomAlbum();
-  const playbackMutation = usePlayback();
+  const playback = usePlayback();
   const { entries } = useQueue();
 
   const hasCheckedInitialQueue = useRef(false);
@@ -51,19 +51,23 @@ const Shuffle = () => {
       <PlaybackMode />
       <div className='flex gap-half'>
         <LibraryDrawer />
-        <form
-          action={playbackMutation.playQueue}
-          className='flex min-w-0 flex-1 gap-half'
+        <Devices />
+        <Button
+          onClick={playback.append}
+          disabled={!playback.canPlay}
+          className='flex shrink-0 items-center justify-center gap-1 px-3'
         >
-          <Devices />
-          <Button
-            type='submit'
-            variant='secondary'
-            className='flex shrink-0 justify-center px-4'
-          >
-            Play
-          </Button>
-        </form>
+          <TrackNextIcon aria-hidden className='size-4' />
+          {playback.mode === 'playlist' ? 'Append' : 'Play next'}
+        </Button>
+        <Button
+          variant='secondary'
+          onClick={playback.play}
+          disabled={!playback.canPlay}
+          className='flex shrink-0 justify-center px-4'
+        >
+          Play
+        </Button>
       </div>
     </main>
   );

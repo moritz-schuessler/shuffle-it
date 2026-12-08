@@ -67,6 +67,10 @@ export const playlistsPageSchema = z.object({
   items: z.array(playlistSchema.nullable()),
 });
 
+export const snapshotSchema = z.object({
+  snapshot_id: z.string(),
+});
+
 export const errorResponseSchema = z.object({
   error: z.object({
     status: z.number(),

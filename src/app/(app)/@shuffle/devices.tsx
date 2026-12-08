@@ -24,8 +24,6 @@ const Devices = () => {
       onValueChange={(newActive) => {
         queryClient.setQueryData(['selected-device'], () => newActive);
       }}
-      name='selected-device'
-      required
       disabled={isFetching}
     />
   );
