@@ -19,7 +19,7 @@ const Navbar = async () => {
           width={24}
           height={24}
           unoptimized
-          className='size-6 rounded-full'
+          className='size-6'
         />
         <span className='text-[17px] font-semibold tracking-tight'>
           shuffle-it

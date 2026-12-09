@@ -13,10 +13,12 @@ const SignInButton = ({ className }: { className?: string }) => {
       type='button'
       onClick={() => signInWithSpotify()}
       className={classNames(
-        'flex h-[50px] w-full items-center justify-center gap-3 rounded-full bg-spotify px-6 text-base font-semibold text-black transition-colors hover:bg-[#3be477] focus-visible:ring-2 focus-visible:ring-foreground focus-visible:outline-none',
+        'flex h-[50px] w-full items-center justify-center gap-3 rounded-full bg-foreground px-6 text-base font-semibold text-background transition-colors hover:bg-white/90 focus-visible:ring-2 focus-visible:ring-faint focus-visible:outline-none',
         className,
       )}
     >
+      {/* Spotify allows its black logo on light backgrounds; a green button
+          would look like Spotify's own interface. */}
       <SpotifyIcon color='black' />
       Continue with Spotify
     </button>

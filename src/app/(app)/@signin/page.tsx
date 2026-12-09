@@ -25,7 +25,7 @@ const SignIn = () => {
                 width={36}
                 height={36}
                 unoptimized
-                className='size-9 rounded-full'
+                className='size-9'
               />
               <span className='text-2xl font-semibold tracking-tight'>
                 shuffle-it

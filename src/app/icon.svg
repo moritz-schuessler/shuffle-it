@@ -1,12 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <mask id="waves" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
-      <rect width="64" height="64" fill="#fff"/>
-      <g fill="none" stroke="#000" stroke-linecap="round">
-        <path d="M-4 25c14-8 26-8 36 0s22 8 36 0" stroke-width="8"/>
-        <path d="M-4 43c10-13 22-13 34 0s22 13 34 0" stroke-width="5"/>
-      </g>
-    </mask>
+    <path id="squircle" d="M32 0C9.6 0 0 9.6 0 32s9.6 32 32 32 32-9.6 32-32S54.4 0 32 0Z"/>
+    <clipPath id="inside">
+      <use href="#squircle" transform="translate(3 3) scale(0.90625)"/>
+    </clipPath>
   </defs>
-  <circle cx="32" cy="32" r="32" fill="#1ed760" mask="url(#waves)"/>
+  <use href="#squircle" fill="#4d4d4d"/>
+  <use href="#squircle" fill="#0d0d0d" transform="translate(3 3) scale(0.90625)"/>
+  <g clip-path="url(#inside)" fill="none" stroke="#f5f5f5" stroke-linecap="round">
+    <path d="M-4 25c14-8 26-8 36 0s22 8 36 0" stroke-width="8"/>
+    <path d="M-4 43c10-13 22-13 34 0s22 13 34 0" stroke-width="5"/>
+  </g>
 </svg>
