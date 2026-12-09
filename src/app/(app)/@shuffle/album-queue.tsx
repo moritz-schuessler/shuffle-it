@@ -215,7 +215,7 @@ const SortIcon = () => (
 );
 
 const AlbumQueue = () => {
-  const { blocks } = useQueue();
+  const { blocks, totals } = useQueue();
   const queryClient = useQueryClient();
 
   // Albums from the playlist (and long ones) come without their track list;
@@ -272,7 +272,14 @@ const AlbumQueue = () => {
   return (
     <section aria-label='Queue' className='flex flex-col gap-2'>
       <div className='flex min-h-10 items-center justify-between gap-2'>
-        <h2 className='text-[15px] font-semibold'>Queue</h2>
+        <div className='flex min-w-0 flex-col'>
+          <h2 className='text-[15px] font-semibold'>Queue</h2>
+          <span className='truncate text-[13px] text-muted'>
+            {formatCount(totals.albumCount, 'album')} ·{' '}
+            {formatCount(totals.trackCount, 'track')} ·{' '}
+            {formatDuration(totals.durationMs)}
+          </span>
+        </div>
         <div className='flex gap-1.5'>
           {isReordering && (
             <Button
