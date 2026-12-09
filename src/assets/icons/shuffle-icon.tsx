@@ -2,7 +2,7 @@ interface Props {
   className?: string;
 }
 
-const ShuffleLogo = ({ className }: Props) => (
+const ShuffleIcon = ({ className }: Props) => (
   <svg
     viewBox='0 0 24 24'
     fill='none'
@@ -21,4 +21,4 @@ const ShuffleLogo = ({ className }: Props) => (
   </svg>
 );
 
-export default ShuffleLogo;
+export default ShuffleIcon;

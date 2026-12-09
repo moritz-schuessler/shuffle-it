@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { MinusIcon, PlusIcon } from '@radix-ui/react-icons';
 
-import ShuffleLogo from '@/assets/icons/shuffle-logo';
+import ShuffleIcon from '@/assets/icons/shuffle-icon';
 import Button from '@/components/ui/button';
 import SegmentedControl from '@/components/ui/segmented-control';
 import { useQueue } from '@/hooks/use-queue';
@@ -141,7 +141,7 @@ const FillCard = () => {
           disabled={fillMutation.isPending || isReached}
           className='flex-1 text-[15px]'
         >
-          <ShuffleLogo className='size-4' />
+          <ShuffleIcon className='size-4' />
           Fill up to {config.format(values[unit])}
         </Button>
         <Button

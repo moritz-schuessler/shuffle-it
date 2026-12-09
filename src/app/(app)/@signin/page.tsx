@@ -1,4 +1,5 @@
-import ShuffleLogo from '@/assets/icons/shuffle-logo';
+import Image from 'next/image';
+
 import { SignInButton } from '@/components/auth/auth-buttons';
 import Footer from '@/components/footer';
 
@@ -7,7 +8,14 @@ const SignIn = () => {
     <div className='flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 lg:flex-row'>
       <main className='flex flex-col justify-between gap-16 px-4 py-6 sm:px-8 lg:min-h-0 lg:flex-1'>
         <div className='flex items-center gap-2.5'>
-          <ShuffleLogo className='size-7' />
+          <Image
+            src='/icon.svg'
+            alt=''
+            width={28}
+            height={28}
+            unoptimized
+            className='size-7 rounded-full'
+          />
           <span className='text-xl font-semibold tracking-tight'>
             shuffle-it
           </span>
