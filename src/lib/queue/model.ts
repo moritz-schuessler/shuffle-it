@@ -232,6 +232,42 @@ export const moveBlockTo = (
   return reordered.flatMap((block) => block.entries);
 };
 
+// Adds a missing track back into its block, at its position in album order.
+// The new entry takes origin, lock and sync state from the block, so in
+// playlist mode the sync writes it to the playlist.
+export const addTrackToBlock = (
+  entries: QueueEntry[],
+  groupKey: string,
+  track: { uri: string; durationMs: number },
+  albumOrder: string[],
+) => {
+  const blockEntries = entries.filter((entry) => entry.groupKey === groupKey);
+
+  if (
+    blockEntries.length === 0 ||
+    blockEntries.some((entry) => entry.uri === track.uri)
+  ) {
+    return entries;
+  }
+
+  const rank = (uri: string) => {
+    const index = albumOrder.indexOf(uri);
+    return index === -1 ? Infinity : index;
+  };
+  const added: QueueEntry = {
+    ...blockEntries[0],
+    key: createKey(),
+    uri: track.uri,
+    durationMs: track.durationMs,
+  };
+  const next = blockEntries.find((entry) => rank(entry.uri) > rank(track.uri));
+  const insertAt = next
+    ? entries.indexOf(next)
+    : entries.indexOf(blockEntries[blockEntries.length - 1]) + 1;
+
+  return [...entries.slice(0, insertAt), added, ...entries.slice(insertAt)];
+};
+
 const shuffle = <Item>(items: Item[]) => {
   const shuffled = [...items];
 

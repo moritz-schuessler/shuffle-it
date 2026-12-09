@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import Image from 'next/image';
+import { Collapsible } from '@base-ui/react/collapsible';
 import {
   closestCenter,
   DndContext,
@@ -25,8 +27,10 @@ import {
   PlusIcon,
 } from '@radix-ui/react-icons';
 
+import AlbumDetails from '@/app/(app)/@shuffle/album-details';
 import OpenPlaylistLink from '@/components/open-playlist-link';
 import Button from '@/components/ui/button';
+import { albumTracksQueryOptions } from '@/hooks/use-album-tracks';
 import usePlaybackMode from '@/hooks/use-playback-mode';
 import { useQueue, useQueueActions } from '@/hooks/use-queue';
 import { useAddRandomAlbum } from '@/hooks/use-random-albums';
@@ -77,97 +81,117 @@ const QueueBlockRow = ({
           : undefined,
         transition,
       }}
-      className={`relative flex items-center gap-2.5 rounded-[14px] bg-surface py-2 pr-1 pl-1 ${
+      className={`relative rounded-[14px] bg-surface ${
         isDragging ? 'z-10 shadow-2xl ring-1 ring-border-strong' : ''
       }`}
     >
-      <button
-        ref={setActivatorNodeRef}
-        {...attributes}
-        {...listeners}
-        aria-label={`Drag ${block.album.name} to reorder`}
-        className='flex h-11 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-faint outline-none focus-visible:ring-2 focus-visible:ring-faint active:cursor-grabbing'
-      >
-        <DragHandleDots2Icon className='size-4' />
-      </button>
-      <div className='size-13 shrink-0 overflow-hidden rounded-md bg-elevated'>
-        {block.album.imageUrl && (
-          <Image
-            src={block.album.imageUrl}
-            alt=''
-            width={104}
-            height={104}
-            unoptimized
-            className='size-full object-cover'
-          />
-        )}
-      </div>
-      <div className='flex min-w-0 flex-1 flex-col gap-0.5'>
-        <div className='flex min-w-0 items-center gap-1.5'>
-          <span className='truncate text-[15px] font-medium'>
-            {block.album.name}
-          </span>
-          {block.origin === 'random' && (
-            <span className='shrink-0 rounded-full bg-chip px-1.5 py-0.5 text-[11px] font-medium text-subtle'>
-              Random
+      <Collapsible.Root disabled={isReordering}>
+        <div className='flex items-center gap-2.5 py-2 pr-1 pl-1'>
+          <button
+            ref={setActivatorNodeRef}
+            {...attributes}
+            {...listeners}
+            aria-label={`Drag ${block.album.name} to reorder`}
+            className='flex h-11 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-faint outline-none focus-visible:ring-2 focus-visible:ring-faint active:cursor-grabbing'
+          >
+            <DragHandleDots2Icon className='size-4' />
+          </button>
+          <Collapsible.Trigger
+            aria-label={`Show tracks of ${block.album.name}`}
+            className='group flex min-w-0 flex-1 items-center gap-2.5 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-faint'
+          >
+            <span className='size-13 shrink-0 overflow-hidden rounded-md bg-elevated'>
+              {block.album.imageUrl && (
+                <Image
+                  src={block.album.imageUrl}
+                  alt=''
+                  width={104}
+                  height={104}
+                  unoptimized
+                  className='size-full object-cover'
+                />
+              )}
             </span>
+            <span className='flex min-w-0 flex-1 flex-col gap-0.5'>
+              <span className='flex min-w-0 items-center gap-1.5'>
+                <span className='truncate text-[15px] font-medium'>
+                  {block.album.name}
+                </span>
+                {block.origin === 'random' && (
+                  <span className='shrink-0 rounded-full bg-chip px-1.5 py-0.5 text-[11px] font-medium text-subtle'>
+                    Random
+                  </span>
+                )}
+              </span>
+              <span className='truncate text-[13px] text-muted'>
+                {block.album.artists.join(', ')}
+              </span>
+              <span className='flex min-w-0 items-center gap-1 text-xs text-muted'>
+                <span className='truncate'>
+                  {formatTrackCount(block)} · {formatDuration(block.durationMs)}
+                </span>
+                <ChevronDownIcon
+                  aria-hidden
+                  className='size-3.5 shrink-0 transition-transform duration-150 ease-out group-data-panel-open:rotate-180 motion-reduce:transition-none'
+                />
+              </span>
+            </span>
+          </Collapsible.Trigger>
+          {isReordering ? (
+            <div className='flex shrink-0'>
+              <Button
+                variant='ghost'
+                size='icon'
+                onClick={() => moveBlock(block.key, -1)}
+                disabled={isFirst}
+                aria-label={`Move ${block.album.name} up`}
+              >
+                <ChevronUpIcon className='size-4.5' />
+              </Button>
+              <Button
+                variant='ghost'
+                size='icon'
+                onClick={() => moveBlock(block.key, 1)}
+                disabled={isLast}
+                aria-label={`Move ${block.album.name} down`}
+              >
+                <ChevronDownIcon className='size-4.5' />
+              </Button>
+            </div>
+          ) : (
+            <div className='flex shrink-0'>
+              <Button
+                variant='ghost'
+                size='icon'
+                aria-pressed={isKept}
+                onClick={() => setBlockLocked(block.key, !isKept)}
+                aria-label={`Keep ${block.album.name} when re-rolling`}
+                title={
+                  isKept
+                    ? 'Kept on re-roll. Tap to make it replaceable.'
+                    : 'Replaced on re-roll. Tap to keep it.'
+                }
+                className={isKept ? 'text-subtle' : undefined}
+              >
+                {isKept ? <LockClosedIcon /> : <LockOpen1Icon />}
+              </Button>
+              <Button
+                variant='ghost'
+                size='icon'
+                onClick={() => removeBlock(block.key)}
+                aria-label={`Remove ${block.album.name} from queue`}
+              >
+                <Cross1Icon />
+              </Button>
+            </div>
           )}
         </div>
-        <span className='truncate text-[13px] text-muted'>
-          {block.album.artists.join(', ')}
-        </span>
-        <span className='truncate text-xs text-muted'>
-          {formatTrackCount(block)} · {formatDuration(block.durationMs)}
-        </span>
-      </div>
-      {isReordering ? (
-        <div className='flex shrink-0'>
-          <Button
-            variant='ghost'
-            size='icon'
-            onClick={() => moveBlock(block.key, -1)}
-            disabled={isFirst}
-            aria-label={`Move ${block.album.name} up`}
-          >
-            <ChevronUpIcon className='size-4.5' />
-          </Button>
-          <Button
-            variant='ghost'
-            size='icon'
-            onClick={() => moveBlock(block.key, 1)}
-            disabled={isLast}
-            aria-label={`Move ${block.album.name} down`}
-          >
-            <ChevronDownIcon className='size-4.5' />
-          </Button>
-        </div>
-      ) : (
-        <div className='flex shrink-0'>
-          <Button
-            variant='ghost'
-            size='icon'
-            aria-pressed={isKept}
-            onClick={() => setBlockLocked(block.key, !isKept)}
-            aria-label={`Keep ${block.album.name} when re-rolling`}
-            title={
-              isKept
-                ? 'Kept on re-roll. Tap to make it replaceable.'
-                : 'Replaced on re-roll. Tap to keep it.'
-            }
-            className={isKept ? 'text-subtle' : undefined}
-          >
-            {isKept ? <LockClosedIcon /> : <LockOpen1Icon />}
-          </Button>
-          <Button
-            variant='ghost'
-            size='icon'
-            onClick={() => removeBlock(block.key)}
-            aria-label={`Remove ${block.album.name} from queue`}
-          >
-            <Cross1Icon />
-          </Button>
-        </div>
-      )}
+        <Collapsible.Panel className='h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-150 ease-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none'>
+          <div className='border-t border-border px-1 pt-1 pb-2'>
+            <AlbumDetails block={block} />
+          </div>
+        </Collapsible.Panel>
+      </Collapsible.Root>
     </li>
   );
 };
@@ -192,6 +216,21 @@ const SortIcon = () => (
 
 const AlbumQueue = () => {
   const { blocks } = useQueue();
+  const queryClient = useQueryClient();
+
+  // Albums from the playlist (and long ones) come without their track list;
+  // loading it ahead keeps the details from popping in. Failures stay quiet
+  // here and show up when the details open.
+  const albumIds = Array.from(
+    new Set(blocks.map((block) => block.album.id)),
+  ).join(',');
+
+  useEffect(() => {
+    for (const albumId of albumIds ? albumIds.split(',') : []) {
+      queryClient.prefetchQuery(albumTracksQueryOptions(albumId));
+    }
+  }, [albumIds, queryClient]);
+
   const { shuffle, moveBlockTo } = useQueueActions();
   const { mode } = usePlaybackMode();
   const { mutate: addRandomAlbum, isPending: isAddingRandom } =

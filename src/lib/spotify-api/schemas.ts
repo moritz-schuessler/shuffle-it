@@ -26,9 +26,20 @@ const albumInfoSchema = z.object({
   artists: z.array(artistSchema),
 });
 
+export const albumTrackSchema = z.object({
+  uri: z.string(),
+  name: z.string(),
+  track_number: z.number(),
+  disc_number: z.number(),
+  duration_ms: z.number(),
+});
+
+// Saved albums include their first 50 tracks; `next` is set when there are
+// more.
 export const albumSchema = albumInfoSchema.extend({
   tracks: z.object({
-    items: z.array(trackSchema),
+    next: z.string().nullable(),
+    items: z.array(albumTrackSchema),
   }),
 });
 
@@ -88,6 +99,11 @@ export const playlistItemsPageSchema = z.object({
   ),
 });
 
+export const albumTracksPageSchema = z.object({
+  next: z.string().nullable(),
+  items: z.array(albumTrackSchema),
+});
+
 export const errorResponseSchema = z.object({
   error: z.object({
     status: z.number(),
@@ -98,5 +114,6 @@ export const errorResponseSchema = z.object({
 export type Album = z.infer<typeof albumSchema>;
 export type Device = z.infer<typeof devicesSchema>['devices'][number];
 export type AlbumInfo = z.infer<typeof albumInfoSchema>;
+export type AlbumTrack = z.infer<typeof albumTrackSchema>;
 export type Playlist = z.infer<typeof playlistSchema>;
 export type PlaylistTrack = z.infer<typeof playlistTrackSchema>;

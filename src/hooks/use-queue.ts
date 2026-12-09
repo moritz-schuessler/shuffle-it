@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query';
 
 import {
+  addTrackToBlock,
   createAlbumEntries,
   getQueueTotals,
   groupIntoBlocks,
@@ -16,6 +17,7 @@ import {
   QueueOrigin,
   shuffleBlocks,
 } from '@/lib/queue/model';
+import { albumTracksQueryOptions } from '@/hooks/use-album-tracks';
 import type { Album, PlaylistTrack } from '@/lib/spotify-api/schemas';
 
 // Client-only state: written through setQueryData, never fetched. A refetch
@@ -53,11 +55,21 @@ const appendAlbum = (
   queryClient: QueryClient,
   album: Album,
   origin: QueueOrigin,
-) =>
+) => {
+  // Saved albums already carry their track list, so the album details can
+  // open without a request. Longer albums are fetched in full later.
+  if (!album.tracks.next) {
+    queryClient.setQueryData(
+      albumTracksQueryOptions(album.id).queryKey,
+      album.tracks.items,
+    );
+  }
+
   updateQueue(queryClient, (entries) => [
     ...entries,
     ...createAlbumEntries(album, origin),
   ]);
+};
 
 const removeUnlockedAlbums = (queryClient: QueryClient) =>
   updateQueue(queryClient, (entries) =>
@@ -90,6 +102,18 @@ const useQueueActions = () => {
 
   return {
     addAlbum: (album: Album) => appendAlbum(queryClient, album, 'library'),
+    addTrack: (
+      groupKey: string,
+      track: { uri: string; durationMs: number },
+      albumOrder: string[],
+    ) =>
+      updateQueue(queryClient, (entries) =>
+        addTrackToBlock(entries, groupKey, track, albumOrder),
+      ),
+    removeTrack: (entryKey: string) =>
+      updateQueue(queryClient, (entries) =>
+        entries.filter((entry) => entry.key !== entryKey),
+      ),
     removeBlock: (groupKey: string) =>
       updateQueue(queryClient, (entries) =>
         entries.filter((entry) => entry.groupKey !== groupKey),

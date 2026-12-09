@@ -12,3 +12,10 @@ export const formatDuration = (durationMs: number) => {
 
 export const formatCount = (count: number, singular: string) =>
   `${count} ${count === 1 ? singular : `${singular}s`}`;
+
+export const formatTrackDuration = (durationMs: number) => {
+  const totalSeconds = Math.round(durationMs / 1000);
+  const seconds = (totalSeconds % 60).toString().padStart(2, '0');
+
+  return `${Math.floor(totalSeconds / 60)}:${seconds}`;
+};
