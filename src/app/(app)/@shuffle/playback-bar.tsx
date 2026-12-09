@@ -13,7 +13,7 @@ import useSelectedDevice from '@/hooks/use-selected-device';
 const pickerClass =
   'flex h-11 min-w-0 items-center gap-2 rounded-xl border border-chip bg-surface px-3 text-sm outline-none hover:border-faint focus-visible:ring-2 focus-visible:ring-faint lg:bg-background';
 
-// Sits at the bottom on phones and as a card above the queue on larger
+// Always pinned below the queue: a bar on phones, a card on larger
 // screens.
 const PlaybackBar = () => {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -26,7 +26,7 @@ const PlaybackBar = () => {
     'Choose a device';
 
   return (
-    <div className='order-last flex shrink-0 flex-col gap-2.5 border-t border-border bg-background px-4 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] lg:order-first lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-4 lg:rounded-2xl lg:border lg:bg-surface lg:p-4'>
+    <div className='flex shrink-0 flex-col gap-2.5 border-t border-border bg-background px-4 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-4 lg:rounded-2xl lg:border lg:bg-surface lg:p-4'>
       <div className='flex gap-2'>
         <button
           type='button'

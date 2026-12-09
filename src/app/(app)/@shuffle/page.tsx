@@ -37,12 +37,12 @@ const Shuffle = () => {
 
   return (
     <main className='flex min-h-0 min-w-0 flex-1 flex-col lg:gap-4'>
-      <PlaybackBar />
       <div className='flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-4 pt-1 pb-4 lg:px-0'>
         <QueueSummary />
         <FillCard />
         <AlbumQueue />
       </div>
+      <PlaybackBar />
     </main>
   );
 };
