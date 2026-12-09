@@ -20,6 +20,8 @@ import {
   ChevronUpIcon,
   Cross1Icon,
   DragHandleDots2Icon,
+  LockClosedIcon,
+  LockOpen1Icon,
   PlusIcon,
 } from '@radix-ui/react-icons';
 
@@ -54,7 +56,8 @@ const QueueBlockRow = ({
   isFirst,
   isLast,
 }: QueueBlockRowProps) => {
-  const { removeBlock, moveBlock } = useQueueActions();
+  const { removeBlock, moveBlock, setBlockLocked } = useQueueActions();
+  const isKept = block.isLocked;
   const {
     attributes,
     listeners,
@@ -104,7 +107,7 @@ const QueueBlockRow = ({
           <span className='truncate text-[15px] font-medium'>
             {block.album.name}
           </span>
-          {block.source === 'random' && (
+          {block.origin === 'random' && (
             <span className='shrink-0 rounded-full bg-chip px-1.5 py-0.5 text-[11px] font-medium text-subtle'>
               Random
             </span>
@@ -139,14 +142,31 @@ const QueueBlockRow = ({
           </Button>
         </div>
       ) : (
-        <Button
-          variant='ghost'
-          size='icon'
-          onClick={() => removeBlock(block.key)}
-          aria-label={`Remove ${block.album.name} from queue`}
-        >
-          <Cross1Icon />
-        </Button>
+        <div className='flex shrink-0'>
+          <Button
+            variant='ghost'
+            size='icon'
+            aria-pressed={isKept}
+            onClick={() => setBlockLocked(block.key, !isKept)}
+            aria-label={`Keep ${block.album.name} when re-rolling`}
+            title={
+              isKept
+                ? 'Kept on re-roll. Tap to make it replaceable.'
+                : 'Replaced on re-roll. Tap to keep it.'
+            }
+            className={isKept ? 'text-subtle' : undefined}
+          >
+            {isKept ? <LockClosedIcon /> : <LockOpen1Icon />}
+          </Button>
+          <Button
+            variant='ghost'
+            size='icon'
+            onClick={() => removeBlock(block.key)}
+            aria-label={`Remove ${block.album.name} from queue`}
+          >
+            <Cross1Icon />
+          </Button>
+        </div>
       )}
     </li>
   );

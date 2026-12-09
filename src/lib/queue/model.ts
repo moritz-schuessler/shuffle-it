@@ -4,8 +4,15 @@ import type {
   PlaylistTrack,
 } from '@/lib/spotify-api/schemas';
 
-// Random albums came from fill up or the random button; re-roll replaces them.
-export type QueueSource = 'manual' | 'random';
+// How an album got into the queue. It never changes and is shown as info.
+export type QueueOrigin = 'library' | 'random';
+
+interface AlbumMarks {
+  origin: QueueOrigin;
+  // Locked albums stay on re-roll; unlocked ones get replaced. Random albums
+  // start unlocked, albums picked from the library start locked.
+  isLocked: boolean;
+}
 
 export interface QueueAlbum {
   id: string;
@@ -21,7 +28,8 @@ export interface QueueEntry {
   uri: string;
   durationMs: number;
   album: QueueAlbum;
-  source: QueueSource;
+  origin: QueueOrigin;
+  isLocked: boolean;
   // In playlist mode: already part of the Spotify playlist. New entries wait
   // for Append or Play.
   synced: boolean;
@@ -30,7 +38,8 @@ export interface QueueEntry {
 export interface QueueBlock {
   key: string;
   album: QueueAlbum;
-  source: QueueSource;
+  origin: QueueOrigin;
+  isLocked: boolean;
   synced: boolean;
   entries: QueueEntry[];
   durationMs: number;
@@ -62,7 +71,7 @@ export interface FillTarget {
 
 export const createAlbumEntries = (
   album: Album,
-  source: QueueSource,
+  origin: QueueOrigin,
 ): QueueEntry[] => {
   const groupKey = createKey();
   const queueAlbum = toQueueAlbum(album);
@@ -73,17 +82,18 @@ export const createAlbumEntries = (
     uri: track.uri,
     durationMs: track.duration_ms,
     album: queueAlbum,
-    source,
+    origin,
+    isLocked: origin === 'library',
     synced: false,
   }));
 };
 
 // The playlist only stores tracks, so consecutive tracks of one album form a
-// block again. Whether an album was random is only known for albums this
-// browser queued before.
+// block again. Origin and lock are only known for albums this browser queued
+// before; anything else counts as picked from the library.
 const entriesFromPlaylist = (
   tracks: PlaylistTrack[],
-  sourceByAlbumId: Map<string, QueueSource>,
+  marksByAlbumId: Map<string, AlbumMarks>,
 ): QueueEntry[] => {
   let groupKey = '';
 
@@ -98,7 +108,10 @@ const entriesFromPlaylist = (
       uri: track.uri,
       durationMs: track.duration_ms,
       album: toQueueAlbum(track.album),
-      source: sourceByAlbumId.get(track.album.id) ?? 'manual',
+      ...(marksByAlbumId.get(track.album.id) ?? {
+        origin: 'library',
+        isLocked: true,
+      }),
       synced: true,
     };
   });
@@ -108,12 +121,15 @@ export const mergePlaylistIntoQueue = (
   entries: QueueEntry[],
   tracks: PlaylistTrack[],
 ) => {
-  const sourceByAlbumId = new Map(
-    entries.map((entry) => [entry.album.id, entry.source]),
+  const marksByAlbumId = new Map<string, AlbumMarks>(
+    entries.map((entry) => [
+      entry.album.id,
+      { origin: entry.origin, isLocked: entry.isLocked },
+    ]),
   );
 
   return [
-    ...entriesFromPlaylist(tracks, sourceByAlbumId),
+    ...entriesFromPlaylist(tracks, marksByAlbumId),
     ...entries.filter((entry) => !entry.synced),
   ];
 };
@@ -135,7 +151,8 @@ export const groupIntoBlocks = (entries: QueueEntry[]): QueueBlock[] => {
     blocks.push({
       key: entry.groupKey,
       album: entry.album,
-      source: entry.source,
+      origin: entry.origin,
+      isLocked: entry.isLocked,
       synced: entry.synced,
       entries: [entry],
       durationMs: entry.durationMs,

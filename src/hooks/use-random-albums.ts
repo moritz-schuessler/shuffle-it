@@ -9,7 +9,7 @@ import { getAlbums } from '@/lib/spotify-api';
 import {
   appendAlbum,
   getQueueEntries,
-  removeRandomAlbums,
+  removeUnlockedAlbums,
 } from '@/hooks/use-queue';
 import {
   FillTarget,
@@ -124,7 +124,7 @@ const useFillQueue = () => {
       reroll: boolean;
     }) => {
       if (reroll) {
-        removeRandomAlbums(queryClient);
+        removeUnlockedAlbums(queryClient);
       }
 
       await fillQueue(queryClient, target);

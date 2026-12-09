@@ -66,7 +66,7 @@ const FillCard = () => {
   const config = units[unit];
   const target = { unit, value: values[unit] };
   const progress = getFillProgress(totals, target);
-  const hasRandomAlbums = blocks.some((block) => block.source === 'random');
+  const hasUnlockedAlbums = blocks.some((block) => !block.isLocked);
 
   const changeValue = (direction: -1 | 1) => {
     setValues((current) => ({
@@ -147,7 +147,7 @@ const FillCard = () => {
         <Button
           variant='outline'
           onClick={() => fillMutation.mutate({ target, reroll: true })}
-          disabled={fillMutation.isPending || !hasRandomAlbums}
+          disabled={fillMutation.isPending || !hasUnlockedAlbums}
         >
           Re-roll
         </Button>

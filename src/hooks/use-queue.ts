@@ -13,7 +13,7 @@ import {
   moveBlock,
   moveBlockTo,
   QueueEntry,
-  QueueSource,
+  QueueOrigin,
   shuffleBlocks,
 } from '@/lib/queue/model';
 import type { Album, PlaylistTrack } from '@/lib/spotify-api/schemas';
@@ -52,16 +52,16 @@ const updateQueue = (
 const appendAlbum = (
   queryClient: QueryClient,
   album: Album,
-  source: QueueSource,
+  origin: QueueOrigin,
 ) =>
   updateQueue(queryClient, (entries) => [
     ...entries,
-    ...createAlbumEntries(album, source),
+    ...createAlbumEntries(album, origin),
   ]);
 
-const removeRandomAlbums = (queryClient: QueryClient) =>
+const removeUnlockedAlbums = (queryClient: QueryClient) =>
   updateQueue(queryClient, (entries) =>
-    entries.filter((entry) => entry.source !== 'random'),
+    entries.filter((entry) => entry.isLocked),
   );
 
 const setSynced = (
@@ -89,10 +89,16 @@ const useQueueActions = () => {
   const queryClient = useQueryClient();
 
   return {
-    addAlbum: (album: Album) => appendAlbum(queryClient, album, 'manual'),
+    addAlbum: (album: Album) => appendAlbum(queryClient, album, 'library'),
     removeBlock: (groupKey: string) =>
       updateQueue(queryClient, (entries) =>
         entries.filter((entry) => entry.groupKey !== groupKey),
+      ),
+    setBlockLocked: (groupKey: string, isLocked: boolean) =>
+      updateQueue(queryClient, (entries) =>
+        entries.map((entry) =>
+          entry.groupKey === groupKey ? { ...entry, isLocked } : entry,
+        ),
       ),
     moveBlock: (groupKey: string, offset: -1 | 1) =>
       updateQueue(queryClient, (entries) =>
@@ -111,7 +117,7 @@ export {
   appendAlbum,
   getQueueEntries,
   mergePlaylist,
-  removeRandomAlbums,
+  removeUnlockedAlbums,
   removeSynced,
   setSynced,
   useQueue,
