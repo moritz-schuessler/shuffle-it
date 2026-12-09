@@ -6,6 +6,7 @@ import { MagnifyingGlassIcon } from '@radix-ui/react-icons';
 
 import Input from '@/components/ui/input';
 import SegmentedControl from '@/components/ui/segmented-control';
+import Spinner from '@/components/ui/spinner';
 import LibraryAlbum from '@/components/library/library-album';
 import useLibrary from '@/hooks/use-library';
 import { useQueue } from '@/hooks/use-queue';
@@ -114,7 +115,7 @@ const Library = () => {
       )}
       <div className='-mx-1 min-h-0 flex-1 overflow-y-auto px-1'>
         {status === 'pending' && (
-          <p className='py-2 text-sm text-muted'>Loading library...</p>
+          <Spinner label='Loading library' className='py-8' />
         )}
         {status === 'error' && (
           <p className='py-2 text-sm text-muted'>{error.message}</p>
@@ -135,9 +136,9 @@ const Library = () => {
           <p className='py-2 text-sm text-muted'>No albums found.</p>
         )}
         {hasNextPage && !isSearching && (
-          <p ref={ref} className='py-2 text-sm text-muted'>
-            Loading more...
-          </p>
+          <div ref={ref}>
+            <Spinner label='Loading more albums' className='py-4' />
+          </div>
         )}
       </div>
     </div>
