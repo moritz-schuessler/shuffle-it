@@ -1,42 +1,46 @@
 'use client';
 
-import Button from '@/components/ui/button';
-import { PlusIcon } from '@radix-ui/react-icons';
+import { useEffect, useRef } from 'react';
 
-import useQueue from '@/hooks/use-queue';
-import usePlayback from '@/hooks/use-playback';
+import { useAddRandomAlbum } from '@/hooks/use-random-albums';
+import { useQueue } from '@/hooks/use-queue';
+import usePlaybackMode from '@/hooks/use-playback-mode';
+import usePlaylistSync from '@/hooks/use-playlist-sync';
 import AlbumQueue from '@/app/(app)/@shuffle/album-queue';
-import Devices from '@/app/(app)/@shuffle/devices';
+import FillCard from '@/app/(app)/@shuffle/fill-card';
+import PlaybackBar from '@/app/(app)/@shuffle/playback-bar';
 
 const Shuffle = () => {
-  const queueMutation = useQueue();
-  const playbackMutation = usePlayback();
+  const { mutate: addRandomAlbum } = useAddRandomAlbum();
+  const { entries } = useQueue();
+  const { mode, isLoaded: isModeLoaded } = usePlaybackMode();
 
-  if (queueMutation.data === undefined && !queueMutation.isPending) {
-    queueMutation.mutate();
-  }
+  usePlaylistSync();
+
+  const hasCheckedInitialQueue = useRef(false);
+
+  // The queue outlives this page in the query cache, so only an empty queue
+  // gets a starting album. In playlist mode the playlist fills the queue
+  // instead. The ref keeps Strict Mode from adding two.
+  useEffect(() => {
+    if (!isModeLoaded || hasCheckedInitialQueue.current) {
+      return;
+    }
+
+    hasCheckedInitialQueue.current = true;
+
+    if (mode === 'direct' && entries.length === 0) {
+      addRandomAlbum();
+    }
+  }, [isModeLoaded, mode, entries.length, addRandomAlbum]);
 
   return (
-    <main className='flex h-full w-full flex-col justify-between gap-half overflow-scroll'>
-      <div className='flex h-full w-full flex-col gap-half overflow-scroll'>
+    <main className='flex min-h-0 min-w-0 flex-1 flex-col lg:gap-4'>
+      <div className='flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-4 pt-1 pb-4 lg:px-0'>
+        <FillCard />
         <AlbumQueue />
-        <Button
-          variant='dashed'
-          onClick={() => queueMutation.mutate()}
-          className='flex justify-center'
-        >
-          <PlusIcon />
-        </Button>
       </div>
-      <form
-        action={playbackMutation.playQueue}
-        className='flex justify-between gap-half'
-      >
-        <Button type='submit' className='flex w-full justify-center'>
-          Play Queue
-        </Button>
-        <Devices />
-      </form>
+      <PlaybackBar />
     </main>
   );
 };

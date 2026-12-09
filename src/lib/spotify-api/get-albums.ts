@@ -1,23 +1,10 @@
-const getAlbums = async (
-  access_token: string,
-  offset: number,
-  limit: number,
-) => {
-  const response = await fetch(
-    `https://api.spotify.com/v1/me/albums?offset=${offset}&limit=${limit}&locale=*`,
-    {
-      method: 'GET',
-      headers: {
-        Authorization: `Bearer ${access_token}`,
-      },
-    },
-  );
+import spotifyRequest from '@/lib/spotify-api/client';
+import { savedAlbumsPageSchema } from '@/lib/spotify-api/schemas';
 
-  if (!response.ok) {
-    throw new Error();
-  }
-
-  return (await response.json()) as AlbumResponse;
-};
+const getAlbums = (offset: number, limit: number) =>
+  spotifyRequest('/me/albums', {
+    query: { offset, limit, locale: '*' },
+    schema: savedAlbumsPageSchema,
+  });
 
 export default getAlbums;

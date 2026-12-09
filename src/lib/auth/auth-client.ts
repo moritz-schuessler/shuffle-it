@@ -1,13 +1,10 @@
 import { createAuthClient } from 'better-auth/react';
 
+import { SpotifySignInRequiredError } from '@/lib/spotify-api/errors';
+
 const authClient = createAuthClient();
 
-class SpotifyAccessTokenError extends Error {
-  constructor(cause?: unknown) {
-    super('Could not get a valid Spotify access token', { cause });
-    this.name = 'SpotifyAccessTokenError';
-  }
-}
+const accessTokenErrorMessage = 'Could not get a valid Spotify access token';
 
 const signInWithSpotify = () => {
   return authClient.signIn.social({
@@ -31,7 +28,9 @@ const fetchSpotifyAccessToken = async () => {
       error.status === 401 || signInRequiredCodes.includes(error.code ?? '');
 
     if (requiresSignIn) {
-      throw new SpotifyAccessTokenError(error);
+      throw new SpotifySignInRequiredError(accessTokenErrorMessage, {
+        cause: error,
+      });
     }
 
     throw new Error(`Failed to get Spotify access token (${error.status})`, {
@@ -40,7 +39,7 @@ const fetchSpotifyAccessToken = async () => {
   }
 
   if (!data?.accessToken) {
-    throw new SpotifyAccessTokenError();
+    throw new SpotifySignInRequiredError(accessTokenErrorMessage);
   }
 
   return data.accessToken;
@@ -58,9 +57,4 @@ const getSpotifyAccessToken = () => {
   return pendingAccessToken;
 };
 
-export {
-  authClient,
-  getSpotifyAccessToken,
-  signInWithSpotify,
-  SpotifyAccessTokenError,
-};
+export { authClient, getSpotifyAccessToken, signInWithSpotify };

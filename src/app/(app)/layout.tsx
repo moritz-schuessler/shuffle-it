@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 
 import '@/globals.css';
+import Navbar from '@/components/navbar';
 import getSession from '@/lib/auth/session';
 
 interface Props {
@@ -14,21 +15,20 @@ const AppLayout = async ({ children, shuffle, library, signin }: Props) => {
   const session = await getSession();
 
   if (!session) {
-    return (
-      <div className='flex h-full justify-between gap-default overflow-hidden'>
-        {signin}
-      </div>
-    );
+    return signin;
   }
 
   return (
-    <>
+    <div className='flex min-h-0 flex-1 flex-col px-0 pt-2 lg:gap-4 lg:px-6 lg:pb-6'>
+      <div className='px-2 lg:px-0'>
+        <Navbar />
+      </div>
       {children}
-      <div className='flex h-full flex-col justify-between gap-half overflow-hidden sm:flex-row'>
+      <div className='flex min-h-0 flex-1 gap-4'>
         {shuffle}
         {library}
       </div>
-    </>
+    </div>
   );
 };
 
