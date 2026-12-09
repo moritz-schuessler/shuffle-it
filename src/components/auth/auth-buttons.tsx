@@ -2,16 +2,20 @@
 
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
+import classNames from 'classnames';
 
 import SpotifyIcon from '@/assets/icons/spotify-icon';
 import { authClient, signInWithSpotify } from '@/lib/auth/auth-client';
 
-const SignInButton = () => {
+const SignInButton = ({ className }: { className?: string }) => {
   return (
     <button
       type='button'
       onClick={() => signInWithSpotify()}
-      className='inline-flex h-14 items-center gap-3 rounded-full bg-spotify pr-7 pl-5 text-[17px] font-semibold text-black transition-colors hover:bg-[#3be477] focus-visible:ring-2 focus-visible:ring-foreground focus-visible:outline-none'
+      className={classNames(
+        'flex h-[50px] w-full items-center justify-center gap-3 rounded-full bg-spotify px-6 text-base font-semibold text-black transition-colors hover:bg-[#3be477] focus-visible:ring-2 focus-visible:ring-foreground focus-visible:outline-none',
+        className,
+      )}
     >
       <SpotifyIcon color='black' />
       Continue with Spotify
