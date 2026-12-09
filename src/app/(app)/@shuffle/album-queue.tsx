@@ -23,6 +23,7 @@ import {
   PlusIcon,
 } from '@radix-ui/react-icons';
 
+import OpenPlaylistLink from '@/components/open-playlist-link';
 import Button from '@/components/ui/button';
 import usePlaybackMode from '@/hooks/use-playback-mode';
 import { useQueue, useQueueActions } from '@/hooks/use-queue';
@@ -198,11 +199,16 @@ const AlbumQueue = () => {
       ? [
           {
             title: 'In playlist',
+            isPlaylist: true,
             blocks: blocks.filter((block) => block.synced),
           },
-          { title: 'New', blocks: blocks.filter((block) => !block.synced) },
+          {
+            title: 'New',
+            isPlaylist: false,
+            blocks: blocks.filter((block) => !block.synced),
+          },
         ]
-      : [{ title: 'Queue', blocks }];
+      : [{ title: 'Queue', isPlaylist: false, blocks }];
 
   return (
     <section aria-label='Queue' className='flex flex-col gap-2'>
@@ -233,7 +239,7 @@ const AlbumQueue = () => {
           </Button>
         </div>
       </div>
-      {blocks.length === 0 && (
+      {mode === 'direct' && blocks.length === 0 && (
         <p className='rounded-[14px] border border-dashed border-border-strong p-5 text-center text-sm leading-normal text-muted'>
           Your queue is empty. Add albums from your library or fill it up with
           random ones.
@@ -246,12 +252,20 @@ const AlbumQueue = () => {
       >
         {sections.map(
           (section) =>
-            section.blocks.length > 0 && (
+            (section.blocks.length > 0 || section.isPlaylist) && (
               <div key={section.title} className='flex flex-col gap-2'>
                 {mode === 'playlist' && (
-                  <h3 className='px-1 pt-1 text-xs font-medium text-muted'>
-                    {section.title}
-                  </h3>
+                  <div className='flex min-h-9 items-center justify-between gap-2 px-1 pt-1'>
+                    <h3 className='text-xs font-medium text-muted'>
+                      {section.title}
+                    </h3>
+                    {section.isPlaylist && <OpenPlaylistLink />}
+                  </div>
+                )}
+                {section.isPlaylist && section.blocks.length === 0 && (
+                  <p className='px-1 text-sm text-muted'>
+                    The playlist is empty. Use Append or Play to fill it.
+                  </p>
                 )}
                 <SortableContext
                   items={section.blocks.map((block) => block.key)}

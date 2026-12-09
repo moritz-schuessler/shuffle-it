@@ -1,10 +1,10 @@
-import { ReactNode } from 'react';
 import { useIsMutating } from '@tanstack/react-query';
 import { Radio } from '@base-ui/react/radio';
 import { RadioGroup } from '@base-ui/react/radio-group';
 import { CheckIcon } from '@radix-ui/react-icons';
 
 import DeviceIcon from '@/assets/icons/device-icon';
+import OpenPlaylistLink from '@/components/open-playlist-link';
 import { buttonVariants } from '@/components/ui/button';
 import { Drawer, DrawerClose, DrawerSheet } from '@/components/ui/drawer';
 import useDevices from '@/hooks/use-devices';
@@ -22,30 +22,30 @@ const PlaylistStatus = () => {
   const { data: playlist, error, status } = usePlaylist({ enabled: true });
   const isReadOnly = useKnownPlaylist(playlist?.id)?.isReadOnly ?? false;
 
-  if (status === 'pending') {
-    return <span>Preparing playlist...</span>;
-  }
-
-  if (status === 'error') {
-    return <span>Playlist unavailable: {error.message}</span>;
-  }
-
   return (
-    <>
-      <a
-        href={playlist.external_urls.spotify}
-        target='_blank'
-        rel='noreferrer'
-        className='text-foreground underline-offset-2 hover:underline'
-      >
-        Open “{playlist.name}” in Spotify
-      </a>
-      {isReadOnly && (
-        <span>
-          Contains local files or episodes, so changes here are not synced back.
-        </span>
-      )}
-    </>
+    <div className='flex items-center justify-between gap-3 rounded-xl bg-surface p-3.5'>
+      <div className='flex min-w-0 flex-col gap-0.5 text-[13px]'>
+        {status === 'pending' && (
+          <span className='text-muted'>Preparing playlist...</span>
+        )}
+        {status === 'error' && (
+          <span className='text-muted'>
+            Playlist unavailable: {error.message}
+          </span>
+        )}
+        {status === 'success' && (
+          <>
+            <span className='truncate font-medium'>“{playlist.name}”</span>
+            <span className='text-muted'>
+              {isReadOnly
+                ? 'Contains local files or episodes, so changes here are not synced back.'
+                : 'Kept in sync with your queue.'}
+            </span>
+          </>
+        )}
+      </div>
+      <OpenPlaylistLink label='Open' />
+    </div>
   );
 };
 
@@ -53,15 +53,9 @@ interface ModeOptionProps {
   value: PlaybackMode;
   title: string;
   description: string;
-  children?: ReactNode;
 }
 
-const ModeOption = ({
-  value,
-  title,
-  description,
-  children,
-}: ModeOptionProps) => (
+const ModeOption = ({ value, title, description }: ModeOptionProps) => (
   <Radio.Root
     value={value}
     className='flex items-start gap-3 rounded-[14px] border border-chip bg-surface p-3.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-faint data-checked:border-foreground data-checked:bg-field data-disabled:opacity-50'
@@ -73,11 +67,6 @@ const ModeOption = ({
     <span className='flex flex-1 flex-col gap-1'>
       <span className='text-[15px] font-semibold'>{title}</span>
       <span className='text-[13px] leading-snug text-muted'>{description}</span>
-      {children && (
-        <span className='flex flex-col gap-1 text-xs leading-snug text-muted'>
-          {children}
-        </span>
-      )}
     </span>
   </Radio.Root>
 );
@@ -161,10 +150,9 @@ const PlaybackSheet = ({ open, onOpenChange }: Props) => {
               value='playlist'
               title='Playlist'
               description='Plays from a private playlist “Shuffle-it” in your library. Every device shows the source and what is next.'
-            >
-              {mode === 'playlist' && <PlaylistStatus />}
-            </ModeOption>
+            />
           </RadioGroup>
+          {mode === 'playlist' && <PlaylistStatus />}
           <span className='pt-1 text-[13px] text-muted'>Device</span>
           <DeviceList />
         </div>
