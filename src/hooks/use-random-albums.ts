@@ -6,11 +6,10 @@ import {
 import { toast } from 'sonner';
 
 import { getAlbums } from '@/lib/spotify-api';
-import { getSpotifyAccessToken } from '@/lib/auth/auth-client';
 import {
   appendAlbum,
   getQueueEntries,
-  removeRandomAlbums,
+  removeUnlockedAlbums,
 } from '@/hooks/use-queue';
 import {
   FillTarget,
@@ -18,6 +17,7 @@ import {
   groupIntoBlocks,
   isFillTargetReached,
 } from '@/lib/queue/model';
+import type { Album } from '@/lib/spotify-api/schemas';
 
 const totalSavedAlbumsQueryKey = ['total-saved-albums'];
 const maxAttempts = 5;
@@ -31,11 +31,7 @@ class EmptyLibraryError extends Error {
   }
 }
 
-const fetchTotalSavedAlbums = async () => {
-  const accessToken = await getSpotifyAccessToken();
-
-  return (await getAlbums(accessToken, 0, 1)).total;
-};
+const fetchTotalSavedAlbums = async () => (await getAlbums(0, 1)).total;
 
 // Prefers albums that are not queued yet, but falls back to a duplicate when
 // the library is too small to find a new one within a few attempts.
@@ -47,12 +43,11 @@ const fetchRandomAlbum = async (queryClient: QueryClient) => {
     queryKey: totalSavedAlbumsQueryKey,
     queryFn: fetchTotalSavedAlbums,
   });
-  const accessToken = await getSpotifyAccessToken();
   let fallback: Album | null = null;
 
   for (let attempt = 0; attempt < maxAttempts && total > 0; attempt++) {
     const offset = Math.floor(Math.random() * total);
-    const response = await getAlbums(accessToken, offset, 1);
+    const response = await getAlbums(offset, 1);
 
     if (response.total !== total) {
       total = response.total;
@@ -129,7 +124,7 @@ const useFillQueue = () => {
       reroll: boolean;
     }) => {
       if (reroll) {
-        removeRandomAlbums(queryClient);
+        removeUnlockedAlbums(queryClient);
       }
 
       await fillQueue(queryClient, target);

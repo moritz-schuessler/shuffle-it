@@ -5,8 +5,6 @@ import { GeistSans } from 'geist/font/sans';
 import { Toaster } from 'sonner';
 
 import '@/globals.css';
-import Navbar from '@/components/navbar';
-import Footer from '@/components/footer';
 import Providers from '@/app/providers';
 
 interface Props {
@@ -22,18 +20,15 @@ const metadata: Metadata = {
 const RootLayout = async ({ children }: Props) => {
   return (
     <Providers>
-      <html lang='en' className='bg-background-100 text-foreground-100'>
+      <html lang='en' className='bg-background text-foreground'>
         <body className={`${GeistSans.className} overscroll-none`}>
-          <div className='flex h-dvh flex-col gap-default p-default'>
-            <Navbar />
-            {children}
-            <Footer />
-          </div>
+          <div className='flex h-dvh flex-col'>{children}</div>
+          {/* On phones the offset keeps toasts above the playback bar. */}
           <Toaster
             theme='dark'
             position='bottom-center'
+            mobileOffset={{ bottom: 148 }}
             richColors
-            className='toaster group'
           />
         </body>
       </html>

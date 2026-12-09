@@ -1,10 +1,13 @@
 import Library from '@/components/library/library';
 
-// On small screens the library opens as a drawer from the queue instead.
+// On small screens the library opens as a drawer from the playback bar.
 const LibrarySidebar = () => {
   return (
-    <aside className='hidden min-h-0 shrink-0 flex-col gap-half rounded-md bg-background-200 py-default sm:flex sm:w-80 lg:w-96'>
-      <h2 className='px-default text-lg'>Library</h2>
+    <aside
+      aria-label='Library'
+      className='hidden min-h-0 w-80 shrink-0 flex-col gap-2.5 rounded-2xl border border-border bg-sheet p-4 lg:flex xl:w-96'
+    >
+      <h2 className='text-lg font-semibold'>Library</h2>
       <Library />
     </aside>
   );

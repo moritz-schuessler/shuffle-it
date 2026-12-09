@@ -1,34 +1,35 @@
 'use client';
 
-import { ButtonHTMLAttributes, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import classNames from 'classnames';
 
-import Button from '@/components/ui/button';
+import SpotifyIcon from '@/assets/icons/spotify-icon';
 import { authClient, signInWithSpotify } from '@/lib/auth/auth-client';
 
-interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
-  children: ReactNode;
-}
-
-const SignInButton = ({ children, ...props }: Props) => {
+const SignInButton = ({ className }: { className?: string }) => {
   return (
-    <Button
-      variant='secondary'
+    <button
+      type='button'
       onClick={() => signInWithSpotify()}
-      className={classNames(props.className)}
+      className={classNames(
+        'flex h-[50px] w-full items-center justify-center gap-3 rounded-full bg-foreground px-6 text-base font-semibold text-background transition-colors hover:bg-white/90 focus-visible:ring-2 focus-visible:ring-faint focus-visible:outline-none',
+        className,
+      )}
     >
-      {children}
-    </Button>
+      {/* Spotify allows its black logo on light backgrounds; a green button
+          would look like Spotify's own interface. */}
+      <SpotifyIcon color='black' />
+      Continue with Spotify
+    </button>
   );
 };
 
-const SignOutButton = ({ children, ...props }: Props) => {
+const useSignOut = () => {
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const signOut = async () => {
+  return async () => {
     await queryClient.cancelQueries();
 
     return authClient.signOut({
@@ -40,12 +41,6 @@ const SignOutButton = ({ children, ...props }: Props) => {
       },
     });
   };
-
-  return (
-    <Button onClick={signOut} className={classNames(props.className)}>
-      {children}
-    </Button>
-  );
 };
 
-export { SignInButton, SignOutButton };
+export { SignInButton, useSignOut };

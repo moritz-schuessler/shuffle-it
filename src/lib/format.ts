@@ -7,8 +7,15 @@ export const formatDuration = (durationMs: number) => {
     return `${minutes} min`;
   }
 
-  return `${hours} h ${minutes.toString().padStart(2, '0')} min`;
+  return minutes === 0 ? `${hours} h` : `${hours} h ${minutes} min`;
 };
 
 export const formatCount = (count: number, singular: string) =>
   `${count} ${count === 1 ? singular : `${singular}s`}`;
+
+export const formatTrackDuration = (durationMs: number) => {
+  const totalSeconds = Math.round(durationMs / 1000);
+  const seconds = (totalSeconds % 60).toString().padStart(2, '0');
+
+  return `${Math.floor(totalSeconds / 60)}:${seconds}`;
+};

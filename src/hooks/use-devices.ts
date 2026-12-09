@@ -1,14 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { getDevices } from '@/lib/spotify-api';
-import { getSpotifyAccessToken } from '@/lib/auth/auth-client';
 
 const useDevices = () => {
   const queryClient = useQueryClient();
 
   const response = useQuery({
     queryKey: ['devices'],
-    queryFn: () => queryFunction(),
+    queryFn: getDevices,
     initialData: [],
   });
 
@@ -26,12 +25,6 @@ const useDevices = () => {
   }
 
   return response;
-};
-
-const queryFunction = async () => {
-  const accessToken = await getSpotifyAccessToken();
-
-  return (await getDevices(accessToken)).devices;
 };
 
 export default useDevices;
