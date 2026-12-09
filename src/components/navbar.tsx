@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
-import AccountMenu from '@/components/layout/account-menu';
+import SignOutButton from '@/components/layout/sign-out-button';
 import getSession from '@/lib/auth/session';
 
 const Navbar = async () => {
@@ -26,7 +26,16 @@ const Navbar = async () => {
         </span>
       </Link>
       {session && (
-        <AccountMenu name={session.user.name} email={session.user.email} />
+        <div className='flex items-center gap-3 pr-2'>
+          <Link
+            href='https://github.com/moritz-schuessler/shuffle-it'
+            target='_blank'
+            className='hidden rounded text-[13px] text-muted outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-faint sm:inline'
+          >
+            GitHub
+          </Link>
+          <SignOutButton />
+        </div>
       )}
     </header>
   );
