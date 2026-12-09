@@ -5,7 +5,7 @@ const LibrarySidebar = () => {
   return (
     <aside
       aria-label='Library'
-      className='hidden min-h-0 w-80 shrink-0 flex-col gap-2.5 rounded-2xl border border-border bg-sheet p-4 sm:flex lg:w-96'
+      className='hidden min-h-0 w-80 shrink-0 flex-col gap-2.5 rounded-2xl border border-border bg-sheet p-4 lg:flex xl:w-96'
     >
       <h2 className='text-lg font-semibold'>Library</h2>
       <Library />

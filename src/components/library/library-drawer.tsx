@@ -30,7 +30,7 @@ const LibraryDrawer = () => (
         variant: 'outline',
         size: 'icon-lg',
         shape: 'pill',
-        className: 'border-chip sm:hidden',
+        className: 'border-chip lg:hidden',
       })}
     >
       <LibraryIcon />

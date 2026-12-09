@@ -9,10 +9,10 @@ const QueueSummary = () => {
       aria-label='Queue summary'
       className='flex flex-col gap-0.5 px-0.5'
     >
-      <span className='text-2xl font-semibold tracking-tight tabular-nums sm:text-[28px]'>
+      <span className='text-2xl font-semibold tracking-tight tabular-nums lg:text-[28px]'>
         {formatDuration(totals.durationMs)}
       </span>
-      <span className='text-[13px] text-muted sm:text-sm'>
+      <span className='text-[13px] text-muted lg:text-sm'>
         {formatCount(totals.albumCount, 'album')} ·{' '}
         {formatCount(totals.trackCount, 'track')}
       </span>

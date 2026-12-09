@@ -19,8 +19,8 @@ const AppLayout = async ({ children, shuffle, library, signin }: Props) => {
   }
 
   return (
-    <div className='flex min-h-0 flex-1 flex-col px-0 pt-2 sm:gap-4 sm:px-6 sm:pb-6'>
-      <div className='px-2 sm:px-0'>
+    <div className='flex min-h-0 flex-1 flex-col px-0 pt-2 lg:gap-4 lg:px-6 lg:pb-6'>
+      <div className='px-2 lg:px-0'>
         <Navbar />
       </div>
       {children}

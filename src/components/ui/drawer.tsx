@@ -35,7 +35,7 @@ const DrawerSheet = ({ title, size = 'fit', children }: DrawerSheetProps) => (
     <DrawerPrimitive.Viewport className='fixed inset-0 flex items-end justify-center'>
       <DrawerPrimitive.Popup
         className={classNames(
-          'flex w-full max-w-lg [transform:translateY(var(--drawer-swipe-movement-y))] flex-col gap-2.5 rounded-t-[22px] border-t border-chip bg-sheet px-4 pt-2 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] outline-hidden transition-transform duration-[450ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:[transform:translateY(100%)] data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-starting-style:[transform:translateY(100%)] data-swiping:select-none',
+          'flex w-full [transform:translateY(var(--drawer-swipe-movement-y))] flex-col gap-2.5 rounded-t-[22px] border-t border-chip bg-sheet px-4 pt-2 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] outline-hidden transition-transform duration-[450ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:[transform:translateY(100%)] data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-starting-style:[transform:translateY(100%)] data-swiping:select-none',
           size === 'tall' ? 'h-[86dvh]' : 'max-h-[90dvh]',
         )}
       >
