@@ -6,10 +6,15 @@ interface Props {
 }
 
 // Reduced motion keeps a static ring; the label still announces the state.
+// `relative` keeps the visually hidden label inside the spinner; otherwise it
+// is placed against the page and makes the whole window scroll.
 const Spinner = ({ label, className }: Props) => (
   <span
     role='status'
-    className={classNames('flex items-center justify-center', className)}
+    className={classNames(
+      'relative flex items-center justify-center',
+      className,
+    )}
   >
     <svg
       viewBox='0 0 24 24'
